@@ -79,9 +79,15 @@ const { label, itemWidth } = Astro.props;
     }
   }
 
+  /* Phones: ~62% of the screen so the next card clearly peeks in, with a
+     tighter gap to match the smaller cards. */
   @media (max-width: 480px) {
+    .shelf-track {
+      gap: 0.75rem;
+    }
+
     .shelf-track > :global(*) {
-      flex-basis: var(--shelf-item, 72vw);
+      flex-basis: var(--shelf-item, 62vw);
     }
   }
 

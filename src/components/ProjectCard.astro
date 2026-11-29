@@ -334,4 +334,62 @@ const full = image ? await sharp(path.join(process.cwd(), 'public', image)).meta
   :global(html.light-mode) .has-cover p {
     color: rgba(0, 0, 0, 0.62);
   }
+
+  /* Narrow cards: cap the description so one long blurb doesn't make every
+     card in the shelf tall. The full text is in the project dialog. */
+  @media (max-width: 768px) {
+    .pcard p {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+      overflow: hidden;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .pcard-body {
+      padding: 0.75rem 0.85rem 0.85rem;
+    }
+
+    .has-cover .pcard-body {
+      margin-top: -1rem;
+      padding-top: 1rem;
+    }
+
+    .pcard-meta {
+      gap: 0.4rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .pcard h3 {
+      font-size: var(--fs-base);
+    }
+
+    .pcard-links {
+      margin-right: -0.3rem;
+    }
+
+    .pcard-icon {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    .pcard-icon :global(svg) {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    .pcard p {
+      font-size: var(--fs-xs);
+      line-height: 1.45;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+    }
+
+    .pcard-thumb-placeholder :global(svg) {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
 </style>
