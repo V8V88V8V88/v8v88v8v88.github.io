@@ -471,7 +471,7 @@ I'm always open to collaborate on cool projects.`;
     background:
       radial-gradient(140% 100% at 50% 0%, rgba(255, 255, 255, 0.04) 0%, transparent 60%),
       rgba(8, 8, 8, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 16px;
     position: relative;
     overflow: hidden;
@@ -481,30 +481,14 @@ I'm always open to collaborate on cool projects.`;
       0 0 0 1px rgba(255, 255, 255, 0.03),
       0 28px 68px -12px rgba(0, 0, 0, 0.85),
       0 12px 28px -6px rgba(0, 0, 0, 0.6),
-      inset 0 1px 1px 0 rgba(255, 255, 255, 0.14),
       inset 0 0 0 1px rgba(255, 255, 255, 0.02);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 border-color 0.3s ease;
   }
 
-  .terminal-window::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.2) 15%,
-      rgba(255, 255, 255, 0.6) 50%,
-      rgba(255, 255, 255, 0.2) 85%,
-      transparent 100%
-    );
-    pointer-events: none;
-    z-index: 10;
-  }
+  /* No top-edge highlight: the top edge is the same border colour as the
+     other three sides. */
 
   .terminal-header {
     flex-shrink: 0;
@@ -534,7 +518,6 @@ I'm always open to collaborate on cool projects.`;
       0 0 0 1px rgba(255, 255, 255, 0.06),
       0 38px 90px -10px rgba(0, 0, 0, 0.94),
       0 18px 36px -6px rgba(0, 0, 0, 0.7),
-      inset 0 1px 1px 0 rgba(255, 255, 255, 0.2),
       inset 0 0 0 1px rgba(255, 255, 255, 0.04);
   }
 
@@ -1204,16 +1187,6 @@ I'm always open to collaborate on cool projects.`;
       0 28px 60px -12px rgba(0, 0, 0, 0.16),
       0 10px 24px -4px rgba(0, 0, 0, 0.06),
       inset 0 1px 1px 0 rgba(255, 255, 255, 1);
-  }
-
-  :global(html.light-mode) .terminal-window::before {
-    background: linear-gradient(90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.9) 20%,
-      rgba(255, 255, 255, 1) 50%,
-      rgba(255, 255, 255, 0.9) 80%,
-      transparent 100%
-    );
   }
 
   :global(html.light-mode) .terminal-window.is-dragging {
