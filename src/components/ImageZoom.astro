@@ -1,0 +1,135 @@
+---
+/**
+ * Shared image popup. Put it on a page once; any element with `data-zoom`
+ * (a ListRow thumbnail) opens that image enlarged. The script is a bundled
+ * module, so every page that uses it shares one cached file.
+ */
+import { iconSvg } from '../data/icons';
+---
+<dialog class="izoom" id="izoom" aria-label="Image">
+  <img class="izoom-img" id="izoom-img" alt="" decoding="async" />
+  <button type="button" class="izoom-close" id="izoom-close" aria-label="Close">
+    <i class="fas fa-xmark" aria-hidden="true" set:html={iconSvg('fas fa-xmark')} />
+  </button>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('izoom') as HTMLDialogElement | null;
+  const img = document.getElementById('izoom-img') as HTMLImageElement | null;
+  const closeBtn = document.getElementById('izoom-close');
+
+  if (dialog && img) {
+    let opener: HTMLElement | null = null;
+
+    document.addEventListener('click', (event) => {
+      const trigger = (event.target as Element | null)?.closest<HTMLElement>('[data-zoom]');
+      if (!trigger) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const { zoom, zoomAlt, zoomW, zoomH } = trigger.dataset;
+      if (!zoom) return;
+      opener = trigger;
+      if (zoomW && zoomH) {
+        img.width = Number(zoomW);
+        img.height = Number(zoomH);
+      } else {
+        img.removeAttribute('width');
+        img.removeAttribute('height');
+      }
+      img.alt = zoomAlt || '';
+      img.src = zoom;
+      dialog.showModal();
+    });
+
+    // Any click inside the popup (backdrop, image or button) closes it.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog || event.target === img) dialog.close();
+    });
+    closeBtn?.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('close', () => {
+      img.removeAttribute('src');
+      opener?.focus({ preventScroll: true });
+      opener = null;
+    });
+  }
+</script>
+
+<style>
+  .izoom {
+    max-width: none;
+    max-height: none;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .izoom[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  .izoom::backdrop {
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .izoom-img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(92vw, 1400px);
+    max-height: 86dvh;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8);
+    cursor: zoom-out;
+  }
+
+  .izoom-close {
+    position: fixed;
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(20, 20, 20, 0.7);
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .izoom-close:hover,
+  .izoom-close:focus-visible {
+    background: rgba(40, 40, 40, 0.9);
+    color: #fff;
+  }
+
+  .izoom-close :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .izoom[open] .izoom-img {
+      animation: izoom-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes izoom-in {
+      from {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+    }
+  }
+</style>

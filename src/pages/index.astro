@@ -8,6 +8,8 @@ import { getLanguageMeta } from '../data/languageIcons';
 import Shelf from '../components/Shelf.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import ProjectDialog from '../components/ProjectDialog.astro';
+import ListRow from '../components/ListRow.astro';
+import ImageZoom from '../components/ImageZoom.astro';
 
 const featuredContactIds = ['email', 'github', 'linkedin', 'telegram', 'twitter'];
 const featuredContacts = featuredContactIds
@@ -124,17 +126,16 @@ const featuredProjects = pinnedRepos
         <h2>Blogs</h2>
         <a href="/blogs/" class="view-all">View all<span class="view-all-arrow" aria-hidden="true">→</span></a>
       </div>
-      <ul>
+      <ul class="post-rows">
         {posts.map((post) => (
           <li>
-            <a href={`/${post.slug}/`}>
-              <h3>{post.title}</h3>
-              <p>{post.description}</p>
-              <small><time>{formatDate(post.date)}</time></small>
-            </a>
+            <ListRow href={`/${post.slug}/`} title={post.title} description={post.description} thumb={post.image}>
+              <time slot="meta" datetime={post.date}>{formatDate(post.date)}</time>
+            </ListRow>
           </li>
         ))}
       </ul>
+      <ImageZoom />
     </section>
 
   </main>

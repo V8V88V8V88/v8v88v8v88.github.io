@@ -4,6 +4,8 @@ import path from 'node:path';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import ProjectDialog from '../components/ProjectDialog.astro';
+import ListRow from '../components/ListRow.astro';
+import ImageZoom from '../components/ImageZoom.astro';
 import Shelf from '../components/Shelf.astro';
 import { getProjects, pinnedRepos, projectOrder } from '../data/projects';
 import { getLanguageMeta } from '../data/languageIcons';
@@ -183,41 +185,31 @@ function getHostedLabel(url: string): string {
       {group.projects.map(project => {
         const langMeta = getLanguageMeta(project.language);
         return (
-          <div
+          <ListRow
             class="project-item"
-            data-lang={project.langFilter}>
-            <div class="project-head">
-            {project.image ? (
-              <button type="button" class="project-main project-toggle" aria-expanded="false" aria-controls={`shot-${project.repoName}`}>
-                <span class="project-info">
-                  <span class="project-name">{project.name}</span>
-                  <span class="project-desc">{project.description}</span>
-                </span>
-              </button>
-            ) : (
-              <div class="project-main">
-                <div class="project-info">
-                  <div class="project-name">{project.name}</div>
-                  <div class="project-desc">{project.description}</div>
-                </div>
+            data-lang={project.langFilter}
+            mono
+            title={project.name}
+            description={project.description}
+            thumb={project.image ? getPreviewImage(project.image) : null}
+            zoom={project.image}
+            zoomWidth={project.image ? shotSizes.get(project.image)!.width : undefined}
+            zoomHeight={project.image ? shotSizes.get(project.image)!.height : undefined}
+            mainTag={project.image ? 'button' : 'div'}
+            mainClass={project.image ? 'project-main project-toggle' : 'project-main'}
+            mainAttrs={project.image ? { 'aria-expanded': 'false', 'aria-controls': `shot-${project.repoName}` } : {}}
+          >
+            {!project.image && (
+              <div slot="thumb" class="lang-card" style={`--lang-color: ${langMeta.color};`}>
+                <div class="lang-icon" set:html={langIcons.get(project.language)}></div>
               </div>
             )}
-            <div class="project-links">
+            <Fragment slot="actions">
               {project.homepage && (
                 <a class="project-link" href={project.homepage} target="_blank" rel="noopener noreferrer" title={getHostedLabel(project.homepage)} aria-label={`Open ${getHostedLabel(project.homepage)}`}><i class="fas fa-globe" aria-hidden="true" set:html={globeIcon} /></a>
               )}
               <a class="project-link" href={project.url} target="_blank" rel="noopener noreferrer" title="GitHub" aria-label={`${project.name} on GitHub`}><i class="fab fa-github" aria-hidden="true" set:html={githubIcon} /></a>
-            </div>
-            <div class={`project-preview${project.image ? '' : ' has-lang-card'}`} aria-hidden="true">
-              {project.image ? (
-                <img src={getPreviewImage(project.image)} alt="" width="560" height="560" loading="lazy" decoding="async" />
-              ) : (
-                <div class="lang-card" style={`--lang-color: ${langMeta.color};`}>
-                  <div class="lang-icon" set:html={langIcons.get(project.language)}></div>
-                </div>
-              )}
-            </div>
-            </div>
+            </Fragment>
             {project.image && (
               <div class="project-shot" id={`shot-${project.repoName}`}>
                 <div class="project-shot-inner">
@@ -225,7 +217,7 @@ function getHostedLabel(url: string): string {
                 </div>
               </div>
             )}
-          </div>
+          </ListRow>
         );
       })}
           </div>
@@ -253,6 +245,7 @@ function getHostedLabel(url: string): string {
       ))}
     </div>
     <ProjectDialog />
+    <ImageZoom />
     <script is:inline>
       try {
         if (localStorage.getItem('projects-view') === 'cards') document.querySelector('.project-list').classList.add('is-cards');
@@ -1020,7 +1013,7 @@ function getHostedLabel(url: string): string {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-.project-item[hidden] {
+:global(.project-item[hidden]) {
   display: none;
 }
 
@@ -1057,7 +1050,7 @@ function getHostedLabel(url: string): string {
   box-sizing: border-box;
 }
 
-.project-group:not(:has(.project-item:not([hidden]))) {
+:global(.project-group:not(:has(.project-item:not([hidden])))) {
   display: none;
 }
 
@@ -1080,55 +1073,10 @@ function getHostedLabel(url: string): string {
   gap: 0.75rem;
 }
 
-.project-item {
-  padding: 1rem 1rem;
+/* Rows are the shared ListRow component (its root is outside this page's
+   style scope, hence :global). They bleed 1rem past the column like before. */
+:global(.project-list .project-item) {
   margin: 0 -1rem;
-  min-height: 5.3rem;
-  border-radius: 18px;
-  text-decoration: none;
-  position: relative;
-  overflow: visible;
-  z-index: auto;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%),
-    rgb(7, 7, 7);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-    0 8px 24px -10px rgba(0, 0, 0, 0.6);
-  transition:
-    background 0.3s ease,
-    border-color 0.3s ease,
-    box-shadow 0.35s ease,
-    opacity 0.3s ease,
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.project-main {
-  display: block;
-  color: #fff;
-  text-decoration: none;
-  padding-top: 0.3rem;
-  padding-bottom: 0.3rem;
-  padding-right: 5.75rem;
-  transition: padding-left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.project-head {
-  position: relative;
-}
-
-.project-links {
-  position: absolute;
-  top: 50%;
-  right: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 0.15rem;
-  transform: translateY(-50%);
 }
 
 .project-link {
@@ -1169,31 +1117,12 @@ function getHostedLabel(url: string): string {
   filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.3));
 }
 
-.project-toggle {
-  width: 100%;
-  margin: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  text-align: left;
+:global(.project-toggle) {
   cursor: zoom-in;
 }
 
-.project-item.is-open .project-toggle {
+:global(.project-item.is-open .project-toggle) {
   cursor: zoom-out;
-}
-
-.project-info,
-.project-name,
-.project-desc {
-  display: block;
-}
-
-.project-toggle:focus-visible {
-  outline: 1px solid rgba(29, 185, 84, 0.7);
-  outline-offset: 0.35rem;
-  border-radius: 0.2rem;
 }
 
 .project-shot {
@@ -1202,7 +1131,7 @@ function getHostedLabel(url: string): string {
   transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.project-item.is-open .project-shot {
+:global(.project-item.is-open) .project-shot {
   grid-template-rows: 1fr;
 }
 
@@ -1225,110 +1154,13 @@ function getHostedLabel(url: string): string {
   transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.project-item.is-open .project-shot img {
+:global(.project-item.is-open) .project-shot img {
   opacity: 1;
   transform: none;
 }
 
 :global(html.light-mode) .project-shot img {
   border-color: rgba(0, 0, 0, 0.1);
-}
-
-.project-main:focus-visible {
-  outline: 1px solid rgba(29, 185, 84, 0.7);
-  outline-offset: 0.35rem;
-  border-radius: 0.2rem;
-}
-
-@media (hover: hover) and (pointer: fine) {.project-item:hover,
-.project-item:has(:focus-visible) {
-  z-index: 30;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%),
-    rgb(10, 10, 10);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
-    0 12px 32px -4px rgba(0, 0, 0, 0.5);
-}}
-
-@media (hover: hover) and (pointer: fine) {.project-item:hover,
-.project-item:has(:focus-visible) {
-  transform: none;
-}}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {.project-item:hover,
-.project-item:has(:focus-visible) {
-  transform: translateY(-2px);
-}}
-
-.project-item:has(.project-preview) .project-main {
-  padding-left: 4.45rem;
-}
-
-.project-preview {
-  position: absolute;
-  left: -2.25rem;
-  top: 50%;
-  margin-top: -5.6rem;
-  width: 11.2rem;
-  height: 11.2rem;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 2;
-  transform: translateX(-1.625rem) scale(0.30804);
-  transform-origin: center center;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-.project-preview.has-lang-card {
-  overflow: hidden;
-  isolation: isolate;
-  border: 1px solid transparent;
-  border-radius: 16px;
-  background: transparent;
-  box-shadow: none;
-  transform: translateX(-1.625rem) scale(0.30804);
-  transition:
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.35s ease,
-    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.project-preview.has-lang-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(120% 100% at 15% 0%, rgba(255, 255, 255, 0.22), transparent 60%);
-  opacity: 0;
-}
-
-@media (hover: hover) and (pointer: fine) {.project-item:hover .project-preview,
-.project-item:has(:focus-visible) .project-preview {
-  transform: translateX(-1.625rem) scale(0.34);
-}}
-
-.project-preview img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border: 1px solid transparent;
-  outline: none;
-  border-radius: 16px;
-  box-shadow: none;
-  position: relative;
-  z-index: 1;
-  transition: filter 0.35s ease,
-              box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-              border-radius 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.35s ease;
 }
 
 .lang-card {
@@ -1380,53 +1212,18 @@ function getHostedLabel(url: string): string {
   display: block;
 }
 
-@media (hover: hover) and (pointer: fine) {.project-item:hover .lang-icon,
-.project-item:has(:focus-visible) .lang-icon {
+@media (hover: hover) and (pointer: fine) {:global(.project-item:hover) .lang-icon,
+:global(.project-item:has(:focus-visible)) .lang-icon {
   filter: none;
   opacity: 1;
 }}
 
-.project-info {
-  min-width: 0;
-}
-
-.project-name {
-  font-family: var(--font-mono);
-  font-size: var(--fs-md);
-  font-weight: 600;
-  color: #fff;
-  margin-bottom: 0.25rem;
-  line-height: 1.35;
-  letter-spacing: 0;
-  transition: color 0.2s ease;
-}
-
-.project-desc {
-  font-family: var(--font-sans);
-  font-size: var(--fs-sm);
-  line-height: 1.45;
-  letter-spacing: 0.005em;
-  color: rgba(255, 255, 255, 0.78);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  transition: color 0.2s ease;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .project-item,
-  .project-preview,
-  .project-preview img,
   .lang-card,
   .lang-icon,
-  .project-main,
   .project-link,
   .project-shot,
-  .project-shot img,
-  .project-name,
-  .project-desc {
+  .project-shot img {
     transition-duration: 0.01ms;
   }
 }
@@ -1437,15 +1234,11 @@ function getHostedLabel(url: string): string {
   color: #111114;
 }
 
-@media (hover: hover) and (pointer: fine) {:global(html.light-mode) .project-item:hover .lang-icon,
-:global(html.light-mode) .project-item:has(:focus-visible) .lang-icon {
+@media (hover: hover) and (pointer: fine) {:global(html.light-mode .project-item:hover) .lang-icon,
+:global(html.light-mode .project-item:has(:focus-visible)) .lang-icon {
   filter: none;
   opacity: 1;
 }}
-
-:global(html.light-mode) .project-main {
-  color: #1d1d1f;
-}
 
 :global(html.light-mode) .hero-ascii {
   color: #0f4d1f;
@@ -1507,43 +1300,7 @@ function getHostedLabel(url: string): string {
   color: #1d1d1f;
 }
 
-:global(html.light-mode) .project-item {
-  background: #f4f3f2;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.8),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.03),
-    0 4px 16px -2px rgba(0, 0, 0, 0.04);
-}
-
-@media (hover: hover) and (pointer: fine) {:global(html.light-mode) .project-item:hover,
-:global(html.light-mode) .project-item:has(:focus-visible) {
-  background: #efeeed;
-  border-color: rgba(0, 0, 0, 0.14);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.05),
-    0 12px 28px -4px rgba(0, 0, 0, 0.08);
-}}
-
-:global(html.light-mode) .project-name {
-  color: #1d1d1f;
-}
-
-:global(html.light-mode) .project-desc {
-  color: rgba(0, 0, 0, 0.6);
-}
-
 @media (max-width: 768px) {
-  .project-main {
-    padding-right: 4.6rem;
-  }
-
-  .project-links {
-    right: -0.35rem;
-    gap: 0;
-  }
-
   .project-link {
     width: 2.15rem;
     height: 2.15rem;
@@ -1625,64 +1382,17 @@ function getHostedLabel(url: string): string {
     margin-bottom: 0.65rem;
   }
 
-  .project-item {
-    padding: 0.55rem 0.8rem;
+  :global(.project-list .project-item) {
     margin: 0;
-    min-height: 3.9rem;
-    border-radius: 14px;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  .project-preview {
-    left: 0;
-    top: 50%;
-    margin-top: -1.5rem;
-    width: 3rem;
-    height: 3rem;
-    transform: none;
-  }
-
-  .project-preview.has-lang-card {
-    transform: none;
-  }
-
-  .project-preview img {
-    border-radius: 12px;
   }
 
   .lang-card {
     border-radius: 12px;
   }
 
-  .project-item:has(.project-preview) .project-main {
-    padding-left: 3.6rem;
-  }
-
-  @media (hover: hover) and (pointer: fine) {.project-item:hover .project-preview,
-.project-item:has(:focus-visible) .project-preview {
-    transform: none;
-  }}
-
-  .project-name {
-    font-size: var(--fs-sm);
-  }
-
-  .project-desc {
-    font-size: var(--fs-xs);
-  }
 }
 
 @media (max-width: 480px) {
-  .project-main {
-    padding-right: 4.4rem;
-  }
-
-  .project-links {
-    right: -0.3rem;
-  }
-
   .projects-page {
     padding: 0 0.85rem 2rem;
     width: 100%;
@@ -1754,56 +1464,10 @@ function getHostedLabel(url: string): string {
     gap: 0.45rem;
   }
 
-  .project-item {
-    padding: 0.44rem 0.6rem;
-    margin: 0;
-    min-height: 3.45rem;
-    border-radius: 12px;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  .project-preview {
-    left: 0;
-    top: 50%;
-    margin-top: -1.35rem;
-    width: 2.7rem;
-    height: 2.7rem;
-    transform: none;
-  }
-
-  .project-preview.has-lang-card {
-    transform: none;
-  }
-
-  .project-preview img {
-    border-radius: 11px;
-  }
-
   .lang-card {
     border-radius: 11px;
   }
 
-  .project-item:has(.project-preview) .project-main {
-    padding-left: 3.25rem;
-  }
-
-  @media (hover: hover) and (pointer: fine) {.project-item:hover,
-  .project-item:has(:focus-visible) {
-    transform: none;
-  }}
-
-  .project-name {
-    font-size: var(--fs-xs);
-    line-height: 1.25;
-  }
-
-  .project-desc {
-    font-size: var(--fs-xs);
-    line-height: 1.3;
-    margin-top: 0.12rem;
-  }
 }
 
 .contrib-chart {
@@ -2151,7 +1815,7 @@ function getHostedLabel(url: string): string {
 }
 
 @media (hover: none), (pointer: coarse) {
-  .project-main {
+  :global(.project-main) {
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
   }
@@ -2179,9 +1843,6 @@ function getHostedLabel(url: string): string {
     font-size: 0.66rem;
   }
 
-  .project-name {
-    font-size: var(--fs-sm);
-  }
 }
 
 @keyframes project-dial {
@@ -2210,13 +1871,9 @@ function getHostedLabel(url: string): string {
 @supports (animation-timeline: view()) {
   @media (hover: none) and (prefers-reduced-motion: no-preference),
          (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-    .project-item {
+    :global(.project-list .project-item) {
       animation: project-dial linear both;
       animation-timeline: view();
-    }
-
-    .project-preview {
-      will-change: auto;
     }
 
     .lang-card {

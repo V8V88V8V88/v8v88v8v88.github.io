@@ -1442,123 +1442,6 @@ html.light-mode .posts {
     margin-bottom: 0;
 }
 
-/* Rows share the Projects page's list-row look (.project-item): same surface,
-   inset highlight, drop shadow, hover lift and type. Title and description
-   stack on the left; the date sits on the right where a project row keeps its
-   link icons, so a row is two lines tall like a project row. */
-.posts li > a {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 1.5rem;
-    align-items: center;
-    min-height: 5.3rem;
-    box-sizing: border-box;
-    padding: 1.3rem 1.4rem;
-    border-radius: 18px;
-    color: #fff;
-    text-decoration: none;
-    background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%),
-        rgb(7, 7, 7);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-        0 8px 24px -10px rgba(0, 0, 0, 0.6);
-    transition:
-        background 0.3s ease,
-        border-color 0.3s ease,
-        box-shadow 0.35s ease,
-        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .posts li > a:hover,
-    .posts li > a:focus-visible {
-        background:
-            linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%),
-            rgb(10, 10, 10);
-        border-color: rgba(255, 255, 255, 0.14);
-        box-shadow:
-            inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-            inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
-            0 12px 32px -4px rgba(0, 0, 0, 0.5);
-    }
-
-    html.light-mode .posts li > a:hover,
-    html.light-mode .posts li > a:focus-visible {
-        background: #efeeed;
-        border-color: rgba(0, 0, 0, 0.14);
-        box-shadow:
-            inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
-            inset 0 -1px 0 0 rgba(0, 0, 0, 0.05),
-            0 12px 28px -4px rgba(0, 0, 0, 0.08);
-    }
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .posts li > a:hover,
-    .posts li > a:focus-visible {
-        transform: translateY(-2px);
-    }
-}
-
-html.light-mode .posts li > a {
-    color: #1d1d1f;
-    background: #f4f3f2;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.8),
-        inset 0 -1px 0 0 rgba(0, 0, 0, 0.03),
-        0 4px 16px -2px rgba(0, 0, 0, 0.04);
-}
-
-.posts h3 {
-    grid-column: 1;
-    grid-row: 1;
-    font-size: var(--fs-base);
-    font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: -0.01em;
-    margin: 0 0 0.25rem;
-}
-
-.posts p {
-    grid-column: 1;
-    grid-row: 2;
-    margin: 0;
-    font-family: var(--font-sans);
-    font-size: var(--fs-sm);
-    line-height: 1.45;
-    letter-spacing: 0.005em;
-    color: rgba(255, 255, 255, 0.78);
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-}
-
-html.light-mode .posts p {
-    color: rgba(0, 0, 0, 0.6);
-}
-
-.posts small {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
-    margin: 0;
-    white-space: nowrap;
-    color: rgba(255, 255, 255, 0.5);
-    font-size: var(--fs-xs);
-    font-family: var(--font-mono);
-    font-weight: 400;
-    letter-spacing: 0.02em;
-}
-
-html.light-mode .posts small {
-    color: rgba(0, 0, 0, 0.5);
-}
 
 
 /* ========================================= */
@@ -1996,29 +1879,6 @@ html.light-mode .contact h2 {
         gap: 0.55rem;
     }
 
-    /* Narrower row: date moves up beside the title; description spans the row. */
-    .posts li > a {
-        min-height: 3.9rem;
-        padding: 0.85rem 0.95rem;
-        border-radius: 14px;
-        column-gap: 0.75rem;
-        align-items: baseline;
-    }
-
-    .posts h3 {
-        font-size: var(--fs-base);
-    }
-
-    .posts p {
-        grid-column: 1 / -1;
-        font-size: var(--fs-xs);
-    }
-
-    .posts small {
-        grid-row: 1;
-        align-self: baseline;
-        font-size: var(--fs-2xs);
-    }
 
     .contact {
         padding: 2rem 1.5rem;
@@ -2402,15 +2262,6 @@ html.light-mode .contact h2 {
         gap: 0.45rem;
     }
 
-    .posts li > a {
-        min-height: 3.45rem;
-        padding: 0.75rem 0.8rem;
-        border-radius: 12px;
-    }
-
-    .posts h3 {
-        font-size: var(--fs-sm);
-    }
 
     .contact {
         padding: 1.5rem 1rem;

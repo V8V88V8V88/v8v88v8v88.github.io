@@ -1,0 +1,387 @@
+---
+/**
+ * One list row, shared by the homepage blog list, the Blogs page list view and
+ * the Projects page list view, so all three look and behave the same and ship
+ * one copy of these styles.
+ *
+ * Left: a thumbnail. Pass `thumb` for an image that opens enlarged in the
+ * shared ImageZoom popup (`zoom` is the full-size image, defaulting to
+ * `thumb`), or fill the `thumb` slot with a static graphic.
+ * Middle: title and description. With `href` the row links there and the
+ * whole row is clickable; `mainTag="button"` makes it a button instead.
+ * Right: the `meta` slot (a date) and the `actions` slot (link icons).
+ * The default slot renders below the row (the Projects page's screenshot).
+ */
+interface Props {
+  title: string;
+  description?: string;
+  href?: string;
+  external?: boolean;
+  thumb?: string | null;
+  zoom?: string | null;
+  zoomWidth?: number;
+  zoomHeight?: number;
+  mono?: boolean;
+  mainTag?: 'a' | 'button' | 'div';
+  mainClass?: string;
+  mainAttrs?: Record<string, unknown>;
+  class?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  title,
+  description,
+  href,
+  external = false,
+  thumb,
+  zoom,
+  zoomWidth,
+  zoomHeight,
+  mono = false,
+  mainTag = href ? 'a' : 'div',
+  mainClass,
+  mainAttrs = {},
+  class: extraClass,
+  ...rest
+} = Astro.props;
+
+const Main = mainTag;
+const hasThumb = Boolean(thumb) || Astro.slots.has('thumb');
+const linkAttrs = mainTag === 'a'
+  ? { href, ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {}) }
+  : mainTag === 'button'
+    ? { type: 'button' }
+    : {};
+---
+<div class:list={['lrow', hasThumb && 'has-thumb', mono && 'is-mono', extraClass]} {...rest}>
+  <div class="lrow-head">
+    {thumb ? (
+      <button
+        type="button"
+        class="lrow-thumb"
+        data-zoom={zoom || thumb}
+        data-zoom-alt={title}
+        data-zoom-w={zoomWidth}
+        data-zoom-h={zoomHeight}
+        aria-label={`View image: ${title}`}
+      >
+        <img src={thumb} alt="" width="112" height="112" loading="lazy" decoding="async" />
+      </button>
+    ) : Astro.slots.has('thumb') && (
+      <div class="lrow-thumb is-static" aria-hidden="true"><slot name="thumb" /></div>
+    )}
+    <Main class:list={['lrow-main', mainClass]} {...linkAttrs} {...mainAttrs}>
+      <span class="lrow-title">{title}</span>
+      {description && <span class="lrow-desc">{description}</span>}
+    </Main>
+    {Astro.slots.has('meta') && <div class="lrow-meta"><slot name="meta" /></div>}
+    {Astro.slots.has('actions') && <div class="lrow-actions"><slot name="actions" /></div>}
+  </div>
+  <slot />
+</div>
+
+<style>
+  .lrow {
+    position: relative;
+    min-height: 5.3rem;
+    box-sizing: border-box;
+    padding: 1rem 1.25rem;
+    border-radius: 18px;
+    color: #fff;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%),
+      rgb(7, 7, 7);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+      0 8px 24px -10px rgba(0, 0, 0, 0.6);
+    transition:
+      background 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.35s ease,
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :global(html.light-mode) .lrow {
+    color: #1d1d1f;
+    background: #f4f3f2;
+    border-color: rgba(0, 0, 0, 0.08);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.8),
+      inset 0 -1px 0 0 rgba(0, 0, 0, 0.03),
+      0 4px 16px -2px rgba(0, 0, 0, 0.04);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lrow:hover,
+    .lrow:has(:focus-visible) {
+      z-index: 2;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%),
+        rgb(10, 10, 10);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+        0 12px 32px -4px rgba(0, 0, 0, 0.5);
+    }
+
+    :global(html.light-mode) .lrow:hover,
+    :global(html.light-mode) .lrow:has(:focus-visible) {
+      background: #efeeed;
+      border-color: rgba(0, 0, 0, 0.14);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 0 rgba(0, 0, 0, 0.05),
+        0 12px 28px -4px rgba(0, 0, 0, 0.08);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .lrow:hover,
+    .lrow:has(:focus-visible) {
+      transform: translateY(-2px);
+    }
+  }
+
+  .lrow-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.3rem;
+  }
+
+  /* The main element stretches its hit area over the whole row; the thumbnail
+     and the action icons sit above that layer so they stay clickable. */
+  .lrow-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .lrow-main::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  div.lrow-main {
+    cursor: default;
+  }
+
+  div.lrow-main::after {
+    content: none;
+  }
+
+  .lrow-main:focus-visible {
+    outline: none;
+  }
+
+  .lrow-main:focus-visible::after {
+    outline: 2px solid rgba(29, 185, 84, 0.7);
+    outline-offset: -2px;
+  }
+
+  .lrow-title {
+    display: block;
+    font-size: var(--fs-base);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.25rem;
+  }
+
+  .is-mono .lrow-title {
+    font-family: var(--font-mono);
+    font-size: var(--fs-md);
+    letter-spacing: 0;
+  }
+
+  .lrow-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    letter-spacing: 0.005em;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  :global(html.light-mode) .lrow-desc {
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .lrow-thumb {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: 3.45rem;
+    height: 3.45rem;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #050505;
+  }
+
+  :global(html.light-mode) .lrow-thumb {
+    border-color: rgba(0, 0, 0, 0.08);
+    background: #e9e8e6;
+  }
+
+  button.lrow-thumb {
+    cursor: zoom-in;
+  }
+
+  .lrow-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    button.lrow-thumb:hover img {
+      transform: scale(1.08);
+    }
+  }
+
+  button.lrow-thumb:focus-visible {
+    outline: 2px solid rgba(29, 185, 84, 0.7);
+    outline-offset: 2px;
+  }
+
+  .lrow-meta {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  :global(html.light-mode) .lrow-meta {
+    color: rgba(0, 0, 0, 0.5);
+  }
+
+  .lrow-actions {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    margin-right: -0.4rem;
+  }
+
+  @media (max-width: 768px) {
+    .lrow {
+      min-height: 3.9rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 14px;
+    }
+
+    .lrow-head {
+      gap: 0.75rem;
+      min-height: 0;
+    }
+
+    .lrow-thumb {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 11px;
+    }
+
+    .is-mono .lrow-title {
+      font-size: var(--fs-sm);
+    }
+
+    .lrow-desc {
+      font-size: var(--fs-xs);
+    }
+  }
+
+  /* Phones: the date moves under the description so the title keeps the
+     width. */
+  @media (max-width: 480px) {
+    .lrow {
+      min-height: 3.45rem;
+      padding: 0.6rem 0.7rem;
+      border-radius: 12px;
+    }
+
+    .lrow-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "thumb main actions"
+        "thumb meta actions";
+      align-items: center;
+      column-gap: 0.7rem;
+    }
+
+    .lrow:not(.has-thumb) .lrow-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "main actions"
+        "meta actions";
+    }
+
+    .lrow-thumb {
+      grid-area: thumb;
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .lrow-main {
+      grid-area: main;
+    }
+
+    .lrow-meta {
+      grid-area: meta;
+      margin-top: 0.2rem;
+      font-size: var(--fs-2xs);
+    }
+
+    .lrow-actions {
+      grid-area: actions;
+      margin-right: -0.3rem;
+    }
+
+    .lrow-title {
+      font-size: var(--fs-sm);
+      margin-bottom: 0.12rem;
+    }
+
+    .is-mono .lrow-title {
+      font-size: var(--fs-xs);
+      line-height: 1.25;
+    }
+
+    .lrow-desc {
+      line-height: 1.3;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lrow,
+    .lrow-thumb img {
+      transition-duration: 0.01ms;
+    }
+  }
+</style>

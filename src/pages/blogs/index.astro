@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Card from '../../components/Card.astro';
+import ListRow from '../../components/ListRow.astro';
+import ImageZoom from '../../components/ImageZoom.astro';
 import { getAllPosts, formatDate } from '../../data/posts';
 
 const posts = getAllPosts();
@@ -40,6 +42,15 @@ const blogSchema = {
       </div>
     </section>
 
+    <div class="posts-toolbar">
+      <span class="posts-count">{posts.length} posts</span>
+      <button type="button" class="view-toggle" id="blogs-view-toggle" aria-pressed="false" aria-label="Show as list" title="Show as list">
+        <svg class="view-icon view-icon-list" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <svg class="view-icon view-icon-cards" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="2" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="9" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="9" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </div>
+
+    <div class="posts-views" id="posts-views">
     <section class="posts-grid card-grid">
       {posts.map((post, i) => (
         <Card
@@ -54,15 +65,49 @@ const blogSchema = {
         >
           <Fragment slot="meta">
             <time datetime={post.date}>{formatDate(post.date)}</time>
-            {post.readTime && <><span aria-hidden="true">·</span><span>{post.readTime}</span></>}
           </Fragment>
         </Card>
       ))}
     </section>
+    <ul class="posts-list">
+      {posts.map((post) => (
+        <li>
+          <ListRow href={`/${post.slug}/`} title={post.title} description={post.description} thumb={post.image}>
+            <time slot="meta" datetime={post.date}>{formatDate(post.date)}</time>
+          </ListRow>
+        </li>
+      ))}
+    </ul>
+    </div>
+    <ImageZoom />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('blogs-view') === 'list') document.getElementById('posts-views').classList.add('is-list');
+      } catch (_) {}
+    </script>
   </main>
 
   <script is:inline>
     document.addEventListener("DOMContentLoaded", function () {
+      const grid = document.getElementById("posts-views");
+      const toggle = document.getElementById("blogs-view-toggle");
+      if (grid && toggle) {
+        // aria-pressed = list view is on; the button shows the view it switches to.
+        const showView = (list) => {
+          grid.classList.toggle("is-list", list);
+          toggle.setAttribute("aria-pressed", String(list));
+          const label = list ? "Show as cards" : "Show as list";
+          toggle.setAttribute("aria-label", label);
+          toggle.setAttribute("title", label);
+        };
+        showView(grid.classList.contains("is-list"));
+        toggle.addEventListener("click", () => {
+          const list = !grid.classList.contains("is-list");
+          showView(list);
+          try { localStorage.setItem("blogs-view", list ? "list" : "cards"); } catch (_) {}
+        });
+      }
+
       const hero = document.querySelector(".hero");
       if (hero) {
         hero.addEventListener("mousemove", (e) => {
@@ -299,6 +344,84 @@ const blogSchema = {
 
   :global(html.light-mode) .hero p {
     color: rgba(0, 0, 0, 0.5);
+  }
+
+  /* Same control as the Projects page's cards/list toggle. */
+  .posts-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 auto 0.85rem;
+    padding: 0 clamp(0px, 2vw, 2rem);
+  }
+
+  .posts-count {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.01em;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  :global(html.light-mode) .posts-count {
+    color: rgba(0, 0, 0, 0.45);
+  }
+
+  .view-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.55rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 100px;
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .view-toggle:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  :global(html.light-mode) .view-toggle {
+    background: rgba(0, 0, 0, 0.04);
+    border-color: rgba(0, 0, 0, 0.1);
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  :global(html.light-mode) .view-toggle:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: rgba(0, 0, 0, 0.8);
+  }
+
+  .view-icon {
+    width: 1.15em;
+    height: 1.15em;
+  }
+
+  .view-icon-cards,
+  .view-toggle[aria-pressed="true"] .view-icon-list {
+    display: none;
+  }
+
+  .view-toggle[aria-pressed="true"] .view-icon-cards {
+    display: block;
+  }
+
+  /* Cards or list: both are rendered, the toggle shows one. */
+  .posts-views:not(.is-list) .posts-list,
+  .posts-views.is-list .posts-grid {
+    display: none;
+  }
+
+  .posts-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 clamp(0px, 2vw, 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
   .posts-grid {
