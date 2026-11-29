@@ -642,13 +642,13 @@ html.light-mode .footer-nav-links a:hover {
 }
 
 html.light-mode .footer-social-icons a {
-    background: rgba(0, 0, 0, 0.05);
-    border-color: rgba(0, 0, 0, 0.08);
+    /* background: rgba(0, 0, 0, 0.05); */ /* icon border: uncomment to restore */
+    /* border-color: rgba(0, 0, 0, 0.08); */ /* icon border: uncomment to restore */
     color: rgba(0, 0, 0, 0.6);
 }
 
 html.light-mode .footer-social-icons a:hover {
-    background: rgba(0, 0, 0, 0.1);
+    /* background: rgba(0, 0, 0, 0.1); */ /* icon border: uncomment to restore */
     color: #000;
 }
 
@@ -797,35 +797,55 @@ html.light-mode .footer-tagline {
     justify-content: center;
     min-width: auto;
     align-items: flex-start;
+    /* Top-aligned with the links; the grid's own margin lines the rows up. */
+    align-self: flex-start;
 }
 
+/* Same model as the homepage hero icons: each link is a --box hit area around a
+   --glyph icon, so every glyph carries an invisible --inset. Spacing is set on
+   what you see: glyph to glyph = one glyph width, and the negative margin
+   cancels the inset so the glyphs line up with the card's content edge and sit
+   the normal column gap away from the links. */
 .footer-social-icons {
+    --box: 2.5rem;
+    --glyph: 1.25rem;
+    --inset: calc((var(--box) - var(--glyph)) / 2);
+    /* One link row = its box (line-height 1.4 plus the global `nav a` 0.4rem
+       top/bottom padding) plus the links' row-gap. */
+    --link-line: calc(1.4 * var(--fs-sm) + 0.8rem);
+    --link-pitch: calc(var(--link-line) + 0.68rem);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.82rem;
+    grid-template-columns: repeat(2, var(--box));
+    /* Rows share the links' pitch, so icon row 1 sits on Home/About and row 2
+       on Blogs/Contact; columns keep glyph-to-glyph = one glyph. */
+    row-gap: max(0px, calc(var(--link-pitch) - var(--box)));
+    column-gap: max(0px, calc(var(--glyph) - 2 * var(--inset)));
+    /* Centre each box on its link line; pull right by the inset so the glyphs
+       end on the card's content edge. */
+    margin: calc(var(--link-line) / 2 - var(--box) / 2) calc(-1 * var(--inset)) 0;
 }
 
 .footer-social-icons a {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: var(--box);
+    height: var(--box);
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    /* background: rgba(255, 255, 255, 0.08); */ /* icon border: uncomment to restore */
+    /* border: 1px solid rgba(255, 255, 255, 0.1); */ /* icon border: uncomment to restore */
     color: rgba(255, 255, 255, 0.7);
     transition: all 0.25s ease;
 }
 
 .footer-social-icons a:hover {
-    background: rgba(255, 255, 255, 0.15);
+    /* background: rgba(255, 255, 255, 0.15); */ /* icon border: uncomment to restore */
     color: #fff;
     transform: translateY(-2px);
 }
 
 .footer-social-icons a i {
-    font-size: var(--fs-base);
+    font-size: var(--glyph);
     width: auto;
 }
 
@@ -1030,32 +1050,26 @@ html.light-mode .footer-tagline {
         line-height: 1.3;
     }
 
+    /* One centred row under the links. 40px hit areas; the glyph keeps the
+       hero's ratio to the surrounding text, and spacing uses the same formula. */
     .footer-social-icons {
+        --box: 2.5rem;
+        --glyph: 1.05rem;
         display: flex;
         flex-wrap: nowrap;
         justify-content: center;
         align-items: center;
-        gap: clamp(0.22rem, 1.5vw, 0.38rem);
-        width: 100%;
-        max-width: 100%;
-        box-sizing: border-box;
-        padding-inline: 0.2rem;
+        margin: 0 auto;
         overflow: visible;
     }
 
     .footer-social-icons a {
         flex: 0 0 auto;
-        width: clamp(1.45rem, 4.2vw, 1.62rem);
-        height: clamp(1.45rem, 4.2vw, 1.62rem);
         border-radius: 8px;
     }
 
     .footer-social-icons a:hover {
         transform: translateY(-1px);
-    }
-
-    .footer-social-icons a i {
-        font-size: clamp(0.72rem, 2.4vw, 0.8rem);
     }
 
     .footer-webring {
@@ -1139,19 +1153,6 @@ html.light-mode .footer-tagline {
         font-size: var(--fs-xs);
     }
 
-    .footer-social-icons {
-        gap: clamp(0.18rem, 1.2vw, 0.28rem);
-        padding-inline: 0.15rem;
-    }
-
-    .footer-social-icons a {
-        width: clamp(1.35rem, 4vw, 1.5rem);
-        height: clamp(1.35rem, 4vw, 1.5rem);
-    }
-
-    .footer-social-icons a i {
-        font-size: clamp(0.68rem, 2.2vw, 0.74rem);
-    }
 
     .footer-bottom-bar {
         gap: 0.6rem;
@@ -1447,98 +1448,129 @@ html.light-mode .posts {
     list-style-type: none;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.75rem;
 }
 
 .posts li {
     margin-bottom: 0;
 }
 
-.posts a {
+/* Rows share the Projects page's list-row look (.project-item): same surface,
+   inset highlight, drop shadow, hover lift and type. Title and description
+   stack on the left; the date sits on the right where a project row keeps its
+   link icons, so a row is two lines tall like a project row. */
+.posts li > a {
     position: relative;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1.5rem;
+    align-items: center;
+    min-height: 5.3rem;
+    box-sizing: border-box;
+    padding: 1.3rem 1.4rem;
+    border-radius: 18px;
     color: #fff;
     text-decoration: none;
-    background: rgba(255, 255, 255, 0.025);
-    padding: 1rem 1.4rem;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    transition: all 0.2s ease;
-    overflow: hidden;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%),
+        rgb(7, 7, 7);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+        0 8px 24px -10px rgba(0, 0, 0, 0.6);
+    transition:
+        background 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.35s ease,
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.posts a::after {
-    content: '→';
-    position: absolute;
-    top: 50%;
-    right: 1.75rem;
-    transform: translateY(-50%) translateX(-8px);
-    font-size: var(--fs-base);
-    color: rgba(255, 255, 255, 0.25);
-    transition: all 0.25s ease;
-    opacity: 0;
+@media (hover: hover) and (pointer: fine) {
+    .posts li > a:hover,
+    .posts li > a:focus-visible {
+        background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%),
+            rgb(10, 10, 10);
+        border-color: rgba(255, 255, 255, 0.14);
+        box-shadow:
+            inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+            inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+            0 12px 32px -4px rgba(0, 0, 0, 0.5);
+    }
+
+    html.light-mode .posts li > a:hover,
+    html.light-mode .posts li > a:focus-visible {
+        background: #efeeed;
+        border-color: rgba(0, 0, 0, 0.14);
+        box-shadow:
+            inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+            inset 0 -1px 0 0 rgba(0, 0, 0, 0.05),
+            0 12px 28px -4px rgba(0, 0, 0, 0.08);
+    }
 }
 
-.posts a:hover::after {
-    opacity: 1;
-    transform: translateY(-50%) translateX(0);
-    color: rgba(255, 255, 255, 0.5);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .posts li > a:hover,
+    .posts li > a:focus-visible {
+        transform: translateY(-2px);
+    }
 }
 
-html.light-mode .posts a {
+html.light-mode .posts li > a {
     color: #1d1d1f;
-    background: rgba(0, 0, 0, 0.025);
-    border-color: rgba(0, 0, 0, 0.07);
-}
-
-html.light-mode .posts a::after {
-    color: rgba(0, 0, 0, 0.25);
-}
-
-html.light-mode .posts a:hover::after {
-    color: rgba(0, 0, 0, 0.5);
-}
-
-.posts a:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.12);
-}
-
-html.light-mode .posts a:hover {
-    background: rgba(0, 0, 0, 0.04);
-    border-color: rgba(0, 0, 0, 0.1);
+    background: #f4f3f2;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.8),
+        inset 0 -1px 0 0 rgba(0, 0, 0, 0.03),
+        0 4px 16px -2px rgba(0, 0, 0, 0.04);
 }
 
 .posts h3 {
+    grid-column: 1;
+    grid-row: 1;
     font-size: var(--fs-base);
-    margin-bottom: 0.35rem;
     font-weight: 600;
+    line-height: 1.35;
     letter-spacing: -0.01em;
+    margin: 0 0 0.25rem;
 }
 
 .posts p {
-    margin-bottom: 0;
-    color: rgba(255, 255, 255, 0.55);
-    font-size: var(--fs-xs);
-    line-height: 1.55;
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    letter-spacing: 0.005em;
+    color: rgba(255, 255, 255, 0.78);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
 }
 
 html.light-mode .posts p {
-    color: rgba(0, 0, 0, 0.55);
+    color: rgba(0, 0, 0, 0.6);
 }
 
 .posts small {
-    color: rgba(255, 255, 255, 0.65);
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin: 0;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.5);
     font-size: var(--fs-xs);
     font-family: var(--font-mono);
     font-weight: 400;
     letter-spacing: 0.02em;
-    margin-top: 0.5rem;
 }
 
 html.light-mode .posts small {
-    color: rgba(0, 0, 0, 0.65);
+    color: rgba(0, 0, 0, 0.5);
 }
 
 
@@ -1974,16 +2006,16 @@ html.light-mode .contact h2 {
     }
 
     .posts ul {
-        gap: 0.4rem;
+        gap: 0.55rem;
     }
 
-    .posts a {
-        padding: 0.6rem 0.9rem;
-        padding-right: 2.2rem;
-    }
-
-    .posts a::after {
-        right: 1rem;
+    /* Narrower row: date moves up beside the title; description spans the row. */
+    .posts li > a {
+        min-height: 3.9rem;
+        padding: 0.85rem 0.95rem;
+        border-radius: 14px;
+        column-gap: 0.75rem;
+        align-items: baseline;
     }
 
     .posts h3 {
@@ -1991,15 +2023,14 @@ html.light-mode .contact h2 {
     }
 
     .posts p {
+        grid-column: 1 / -1;
         font-size: var(--fs-xs);
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
     }
 
     .posts small {
-        margin-top: 0.32rem;
+        grid-row: 1;
+        align-self: baseline;
+        font-size: var(--fs-2xs);
     }
 
     .contact {
@@ -2381,35 +2412,17 @@ html.light-mode .contact h2 {
     }
 
     .posts ul {
-        gap: 0.38rem;
+        gap: 0.45rem;
     }
 
-    .posts a {
-        padding: 0.55rem 0.78rem;
-        padding-right: 2rem;
+    .posts li > a {
+        min-height: 3.45rem;
+        padding: 0.75rem 0.8rem;
         border-radius: 12px;
-    }
-
-    .posts a::after {
-        right: 0.85rem;
-        font-size: var(--fs-sm);
     }
 
     .posts h3 {
         font-size: var(--fs-sm);
-    }
-
-    .posts p {
-        font-size: var(--fs-xs);
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    .posts small {
-        font-size: var(--fs-2xs);
-        margin-top: 0.28rem;
     }
 
     .contact {
