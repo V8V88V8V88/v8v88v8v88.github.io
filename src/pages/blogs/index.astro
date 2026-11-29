@@ -345,19 +345,18 @@ const blogSchema = {
       padding: 5rem 0.75rem 0.85rem;
     }
 
-    /* Keep desktop's hierarchy on phones: the heading stays ~2.7x the card
-       text (it used to drop to ~29px while the subtitle stayed 16px, as big
-       as the post titles), the subtitle sits under the post titles, and the
-       box hugs its text instead of holding a 200px minimum. */
+    /* The header should read as the page's lead, a step above the post
+       cards below it: taller box, larger heading, subtitle still under the
+       post-title size. */
     .hero {
-      min-height: 0;
-      padding: 1.75rem 1.1rem;
-      margin-bottom: 1.75rem;
-      border-radius: 16px;
+      min-height: 12.5rem;
+      padding: 2.25rem 1.25rem;
+      margin-bottom: 2rem;
+      border-radius: 18px;
     }
 
     .hero h1 {
-      font-size: clamp(1.95rem, 7.5vw + 0.3rem, 2.4rem);
+      font-size: clamp(2.2rem, 8.5vw + 0.3rem, 2.75rem);
     }
 
     .hero p {

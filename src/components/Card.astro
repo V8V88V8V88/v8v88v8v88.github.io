@@ -352,21 +352,59 @@ const Title = titleTag;
     gap: 0.85rem;
   }
 
-  .card-image {
+  /* One shape for every card on narrow screens. A cover with its title baked
+     into the image can't be cropped to a wide strip without cutting the text,
+     so it is shown whole (contain) and a blurred copy of itself fills the
+     sides. The contained image starts ~0.4x its height in from the left, which
+     keeps the badge off the text. */
+  .card-image,
+  .card.cover-has-title .card-image {
     aspect-ratio: 2.4 / 1;
   }
 
-  .card-content {
-    margin-top: -1.75rem;
+  /* Both layers are pseudo-elements so the sharp image is guaranteed to paint
+     above the blurred fill. */
+  .card.cover-has-title .card-image {
+    position: relative;
+    overflow: hidden;
+    background: none;
+  }
+
+  .card.cover-has-title .card-image::before,
+  .card.cover-has-title .card-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .card.cover-has-title .card-image::before {
+    background: var(--card-img) center / cover no-repeat;
+    filter: blur(14px) brightness(0.55);
+    transform: scale(1.15);
+  }
+
+  .card.cover-has-title .card-image::after {
+    background: var(--card-img) center / contain no-repeat;
+  }
+
+  .card-content,
+  .card.cover-has-title .card-content {
+    margin-top: -1.25rem;
+  }
+
+  .card.cover-has-title .card-content {
+    padding-top: 0.35rem;
   }
 }
 
 @media (max-width: 480px) {
-  .card-image {
-    aspect-ratio: 2.8 / 1;
+  .card-image,
+  .card.cover-has-title .card-image {
+    aspect-ratio: 2.6 / 1;
   }
 
-  .card-content {
+  .card-content,
+  .card.cover-has-title .card-content {
     padding: 0.25rem 0.9rem 0.85rem;
   }
 
