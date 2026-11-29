@@ -3,7 +3,7 @@ import { iconSvg } from '../data/icons';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getAllPosts, formatDate } from '../data/posts';
 import { contacts, getSameAsUrls } from '../data/contacts';
-import { getProjects } from '../data/projects';
+import { getProjects, pinnedRepos } from '../data/projects';
 import { getLanguageMeta } from '../data/languageIcons';
 import Shelf from '../components/Shelf.astro';
 import ProjectCard from '../components/ProjectCard.astro';
@@ -16,29 +16,10 @@ const featuredContacts = featuredContactIds
 
 const posts = getAllPosts();
 const allProjects = await getProjects();
-const homepageOrder = ['XE', 'indx', 'GNOME-bluetooth-battery-monitor', 'MarkView', 'MarkVue'];
-const featuredProjects = [...allProjects]
-  .sort((a, b) => {
-    const aIndex = homepageOrder.findIndex(name =>
-      name.toLowerCase() === a.name.toLowerCase() ||
-      (a.repoName && name.toLowerCase() === a.repoName.toLowerCase())
-    );
-    const bIndex = homepageOrder.findIndex(name =>
-      name.toLowerCase() === b.name.toLowerCase() ||
-      (b.repoName && name.toLowerCase() === b.repoName.toLowerCase())
-    );
-
-    if (aIndex !== -1 || bIndex !== -1) {
-      if (aIndex === -1) return 1;
-      if (bIndex === -1) return -1;
-      return aIndex - bIndex;
-    }
-
-    if (a.image !== b.image) return a.image ? -1 : 1;
-    if (a.featured !== b.featured) return a.featured ? -1 : 1;
-    return b.stars - a.stars;
-  })
-  .slice(0, 6);
+// Same list as the Projects page's "Pinned" shelf, in the same order.
+const featuredProjects = pinnedRepos
+  .map(name => allProjects.find(p => p.repoName?.toLowerCase() === name.toLowerCase()))
+  .filter((p): p is (typeof allProjects)[number] => Boolean(p));
 
 ---
 <BaseLayout
