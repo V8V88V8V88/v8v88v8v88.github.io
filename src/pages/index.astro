@@ -97,19 +97,28 @@ const featuredProjects = [...allProjects]
           <h2>
             Hey, I'm <span class="vaibhav-hover" role="button" tabindex="0" aria-label="Vaibhav" aria-pressed="false"><span class="name-default">Vaibhav</span><span class="name-alt" aria-hidden="true">V8</span></span>
           </h2>
-          <p class="now-status">dev × linux × foss × low&#8209;level × design</p>
+          <p class="now-status">systems&nbsp;dev × linux × foss × design</p>
         </div>
       </div>
       <p class="intro-bio">
         I'm curious by nature and I like asking questions. That's what got me into computers, and from there into Linux, FOSS, and systems programming. I work at <a href="https://automologylabs.com/" target="_blank" rel="noopener noreferrer">Automology Labs</a>, and in my free time I'm building <a href="https://github.com/v8v88v8v88/XE" target="_blank" rel="noopener noreferrer">XE</a> and a few <a href="/projects/">personal projects</a>. I like keeping things simple, the Unix way, and most of what I know comes from breaking systems and fixing them. I'm also into cybersecurity (CEH certified), and outside of tech I read philosophy, history, or whatever catches my <a href="https://en.wikipedia.org/wiki/Attention_deficit_hyperactivity_disorder" target="_blank" rel="noopener noreferrer">attention</a>. If any of this sounds interesting, <a href="/contact/">feel free to reach out</a> :)
       </p>
-      <a href="/about/#story" class="view-all about-cta">more about me →</a>
+      <a href="/about/#story" class="view-all about-cta">More about me<span class="view-all-arrow" aria-hidden="true">→</span></a>
+      <ul class="hero-socials" aria-label="Contact links">
+        {featuredContacts.map((c) => (
+          <li>
+            <a href={c.url} target={c.url.startsWith('mailto:') ? undefined : '_blank'} rel={c.rel ? `${c.rel} noopener noreferrer` : 'noopener noreferrer'} aria-label={c.label} title={c.label}>
+              <i class={c.icon} aria-hidden="true" set:html={iconSvg(c.icon)} />
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <section class="projects">
       <div class="section-header">
         <h2>Projects</h2>
-        <a href="/projects/" class="view-all">view all →</a>
+        <a href="/projects/" class="view-all">View all<span class="view-all-arrow" aria-hidden="true">→</span></a>
       </div>
       <Shelf label="projects">
         {featuredProjects.map(project => (
@@ -132,13 +141,13 @@ const featuredProjects = [...allProjects]
     <section class="posts">
       <div class="section-header">
         <h2>Blogs</h2>
-        <a href="/blogs/" class="view-all">view all →</a>
+        <a href="/blogs/" class="view-all">View all<span class="view-all-arrow" aria-hidden="true">→</span></a>
       </div>
       <ul>
-        {posts.map((post, i) => (
+        {posts.map((post) => (
           <li>
             <a href={`/${post.slug}/`}>
-              <h3>{post.title}{i === 0 && <span class="latest-tag" role="img" aria-label="Latest post" title="Latest post"></span>}</h3>
+              <h3>{post.title}</h3>
               <p>{post.description}</p>
               <small><time>{formatDate(post.date)}</time></small>
             </a>
@@ -147,20 +156,6 @@ const featuredProjects = [...allProjects]
       </ul>
     </section>
 
-    <section class="contact">
-      <div class="section-header">
-        <h2>Contact</h2>
-        <a href="/contact/" class="view-all">view all →</a>
-      </div>
-      <div class="contact-preview">
-        {featuredContacts.map((c) => (
-          <a href={c.url} target={c.url.startsWith('mailto:') ? undefined : '_blank'} rel={c.rel ? `${c.rel} noopener noreferrer` : 'noopener noreferrer'} class="contact-pill">
-            <i class={c.icon} aria-hidden="true" set:html={iconSvg(c.icon)} />
-            <span>{c.label}</span>
-          </a>
-        ))}
-      </div>
-    </section>
   </main>
 
   <script is:inline>
@@ -625,19 +620,43 @@ const featuredProjects = [...allProjects]
   }
   .section-header h2 { margin-bottom: 0; }
 
+  /* Text links ("View all", "More about me"): same sans as the headings beside
+     them. The arrow keeps the monospace face for its short tail. */
   .view-all {
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
-    color: rgba(255, 255, 255, 0.65) !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: rgba(255, 255, 255, 0.6) !important;
     text-decoration: none !important;
     background: none !important;
     border: none !important;
     padding: 0 !important;
     box-shadow: none !important;
+    transition: color 0.2s ease;
   }
-  .view-all:hover { color: #1DB954 !important; }
-  :global(html.light-mode) .view-all { color: rgba(0, 0, 0, 0.65) !important; }
-  :global(html.light-mode) .view-all:hover { color: #0f4d1f !important; }
+  .view-all-arrow {
+    display: inline-block;
+    line-height: 1;
+    /* The monospace arrow is the short-tailed one the links used before. */
+    font-family: var(--font-mono);
+    font-size: 1.05em;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .view-all:hover,
+  .view-all:focus-visible { color: #1DB954 !important; }
+  .view-all:hover .view-all-arrow,
+  .view-all:focus-visible .view-all-arrow { transform: translateX(2px); }
+  :global(html.light-mode) .view-all { color: rgba(0, 0, 0, 0.6) !important; }
+  :global(html.light-mode) .view-all:hover,
+  :global(html.light-mode) .view-all:focus-visible { color: #0f4d1f !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .view-all:hover .view-all-arrow,
+    .view-all:focus-visible .view-all-arrow { transform: none; }
+  }
   .intro .avatar-flip {
     position: relative;
     width: 144px;
@@ -760,7 +779,7 @@ const featuredProjects = [...allProjects]
   }
 
   .about-cta {
-    display: block;
+    display: flex;
     width: fit-content;
     margin: 1.1rem auto 0;
   }
@@ -776,84 +795,55 @@ const featuredProjects = [...allProjects]
     text-wrap: balance;
   }
 
-  .latest-tag {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #1DB954;
-    box-shadow: 0 0 6px rgba(29, 185, 84, 0.6);
-    vertical-align: middle;
-    margin-left: 0.5rem;
-    position: relative;
-    top: -1px;
-  }
-  :global(html.light-mode) .latest-tag {
-    background: #0f4d1f;
-    box-shadow: 0 0 6px rgba(15, 77, 31, 0.4);
-  }
-
-  .contact-preview {
+  /* Each link is a --box hit area around a --glyph icon, so every glyph carries
+     an invisible --inset on all sides. Spacing is set on what you SEE:
+     - glyph to glyph   = one glyph width
+     - "more about me" to glyphs = 1.35rem, the same as bio to "more about me"
+     - glyphs to card edge = the card's own padding (inset cancelled out) */
+  .hero-socials {
+    --box: 2.5rem;
+    --glyph: 1.3rem;
+    --inset: calc((var(--box) - var(--glyph)) / 2);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.75rem;
+    gap: max(0px, calc(var(--glyph) - 2 * var(--inset)));
+    list-style: none;
+    margin: calc(1.35rem - var(--inset)) 0 calc(-1 * var(--inset));
+    padding: 0;
   }
 
-  .contact-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 999px;
-    padding: 0.65rem 1.15rem;
-    text-decoration: none;
-    color: rgba(255, 255, 255, 0.85);
+  .hero-socials a {
+    display: grid;
+    place-items: center;
+    width: var(--box);
+    height: var(--box);
+    border-radius: 0.75rem;
+    /* background: rgba(255, 255, 255, 0.04); */ /* icon border: uncomment to restore */
+    /* border: 1px solid rgba(255, 255, 255, 0.1); */ /* icon border: uncomment to restore */
+    color: rgba(255, 255, 255, 0.6);
+    font-size: var(--glyph);
     transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
   }
 
-  .contact-pill i {
-    font-size: var(--fs-sm);
-    color: rgba(255, 255, 255, 0.6);
-    transition: color 0.25s ease;
-  }
-
-  .contact-pill span {
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
-    font-weight: 500;
-    letter-spacing: 0.01em;
-  }
-
-  .contact-pill:hover {
-    background: rgba(255, 255, 255, 0.09);
-    border-color: rgba(255, 255, 255, 0.22);
+  .hero-socials a:hover,
+  .hero-socials a:focus-visible {
+    /* background: rgba(255, 255, 255, 0.09); */ /* icon border: uncomment to restore */
+    /* border-color: rgba(255, 255, 255, 0.22); */ /* icon border: uncomment to restore */
     color: #fff;
     transform: translateY(-2px);
   }
 
-  .contact-pill:hover i {
-    color: rgba(255, 255, 255, 0.9);
+  :global(html.light-mode) .hero-socials a {
+    /* background: rgba(0, 0, 0, 0.03); */ /* icon border: uncomment to restore */
+    /* border-color: rgba(0, 0, 0, 0.1); */ /* icon border: uncomment to restore */
+    color: rgba(0, 0, 0, 0.55);
   }
 
-  :global(html.light-mode) .contact-pill {
-    background: rgba(0, 0, 0, 0.03);
-    border-color: rgba(0, 0, 0, 0.1);
-    color: rgba(0, 0, 0, 0.75);
-  }
-
-  :global(html.light-mode) .contact-pill i {
-    color: rgba(0, 0, 0, 0.5);
-  }
-
-  :global(html.light-mode) .contact-pill:hover {
-    background: rgba(0, 0, 0, 0.07);
-    border-color: rgba(0, 0, 0, 0.25);
-    color: #000;
-  }
-
-  :global(html.light-mode) .contact-pill:hover i {
+  :global(html.light-mode) .hero-socials a:hover,
+  :global(html.light-mode) .hero-socials a:focus-visible {
+    /* background: rgba(0, 0, 0, 0.07); */ /* icon border: uncomment to restore */
+    /* border-color: rgba(0, 0, 0, 0.25); */ /* icon border: uncomment to restore */
     color: #000;
   }
 
@@ -874,11 +864,18 @@ const featuredProjects = [...allProjects]
     .intro-text .now-status {
       text-align: center;
       margin-top: 0.3rem;
+      /* If the tagline wraps, split it into even lines instead of orphaning one word. */
+      text-wrap: balance;
     }
 
-    .contact-pill {
-      padding: 0.55rem 0.95rem;
+    /* 44px touch targets on phones. The glyph keeps the desktop ratio to the
+       bio text (20.8px / 17px = 1.22x, so 15.2px bio -> ~18.5px), and the
+       spacing follows from the same formulas. */
+    .hero-socials {
+      --box: 2.75rem;
+      --glyph: 1.15rem;
     }
+
   }
 
   @media (max-width: 480px) {
@@ -887,29 +884,6 @@ const featuredProjects = [...allProjects]
       font-size: var(--fs-2xs);
     }
 
-    /* Five pills as 3 + 2 with the second row centred, instead of
-       wrapping 2 / 2 / 1 and leaving one alone. */
-    .contact-preview {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 0.5rem;
-    }
-
-    .contact-pill {
-      grid-column: span 2;
-      justify-content: center;
-      gap: 0.35rem;
-      padding: 0.5rem 0.15rem;
-      min-width: 0;
-    }
-
-    .contact-pill:nth-child(4) {
-      grid-column: 2 / span 2;
-    }
-
-    .contact-pill span {
-      font-size: var(--fs-xs);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
