@@ -27,15 +27,19 @@ export function getSameAsUrls(): string[] {
   return contacts.filter((c) => c.url.startsWith('http')).map((c) => c.url);
 }
 
+// `cat contact.json` in the contact-page terminal: every contact the page's
+// dock shows (YouTube is left out there too), keyed by label, each value a link.
 export function getTerminalContactJson(): string {
-  const email = contacts.find((c) => c.id === 'email');
-  const github = contacts.find((c) => c.id === 'github');
-  const telegram = contacts.find((c) => c.id === 'telegram');
-  if (!email || !github || !telegram) return '{}';
-  return `{
-  "email": "<a href="${email.url}" class="terminal-link">v8v88v8v88@protonmail.com</a>",
-  "github": "<a href="${github.url}" target="_blank" rel="noopener noreferrer" class="terminal-link">github.com/v8v88v8v88</a>",
-  "telegram": "<a href="${telegram.url}" target="_blank" rel="noopener noreferrer" class="terminal-link">t.me/V8V88V8V88</a>",
-  "status": "Open to collaborate"
-}`;
+  const shown = contactPageContacts.filter((c) => c.id !== 'youtube');
+  const lines = shown.map((c, i) => {
+    const isMail = c.url.startsWith('mailto:');
+    const text = isMail
+      ? c.url.slice('mailto:'.length)
+      : c.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+    const attrs = isMail ? '' : ' target="_blank" rel="noopener noreferrer"';
+    const key = `"${c.label.toLowerCase()}":`;
+    const comma = i < shown.length - 1 ? ',' : '';
+    return `  ${key} "<a href="${c.url}"${attrs} class="terminal-link">${text}</a>"${comma}`;
+  });
+  return `{\n${lines.join('\n')}\n}`;
 }
