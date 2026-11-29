@@ -9,9 +9,9 @@
   "dependencies": {
     "@astrojs/compiler-rs": "^0.5.3",
     "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.4",
-    "astro": "^7.4.8",
-    "simple-icons": "^16.37.0"
+    "@astrojs/sitemap": "^3.7.6",
+    "astro": "^7.4.13",
+    "simple-icons": "^16.38.1"
   },
   "devDependencies": {
     "@fortawesome/free-brands-svg-icons": "7.3.1",

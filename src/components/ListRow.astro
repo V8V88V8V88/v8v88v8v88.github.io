@@ -316,8 +316,8 @@ const linkAttrs = mainTag === 'a'
     }
   }
 
-  /* Phones: the date moves under the description so the title keeps the
-     width. */
+  /* Phones: the date sits top-right on the title's first line, so the description keeps the full width and a row
+     stays two lines tall. */
   @media (max-width: 480px) {
     .lrow {
       min-height: 3.45rem;
@@ -326,40 +326,31 @@ const linkAttrs = mainTag === 'a'
     }
 
     .lrow-head {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      grid-template-areas:
-        "thumb main actions"
-        "thumb meta actions";
-      align-items: center;
-      column-gap: 0.7rem;
-    }
-
-    .lrow:not(.has-thumb) .lrow-head {
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-areas:
-        "main actions"
-        "meta actions";
+      gap: 0.7rem;
     }
 
     .lrow-thumb {
-      grid-area: thumb;
       width: 2.75rem;
       height: 2.75rem;
     }
 
-    .lrow-main {
-      grid-area: main;
-    }
-
     .lrow-meta {
-      grid-area: meta;
-      margin-top: 0.2rem;
+      position: absolute;
+      top: calc(0.6rem + 0.2em);
+      right: 0.7rem;
       font-size: var(--fs-2xs);
     }
 
+    /* Reserve the date's width on the title's first line only; a wrapped
+       second line uses the full width. */
+    .lrow:has(.lrow-meta) .lrow-title::before {
+      content: "";
+      float: right;
+      width: 5.6rem;
+      height: 1em;
+    }
+
     .lrow-actions {
-      grid-area: actions;
       margin-right: -0.3rem;
     }
 
