@@ -10,7 +10,7 @@ const { label, itemWidth } = Astro.props;
   <button type="button" class="shelf-btn shelf-prev" data-dir="-1" aria-label={`Previous ${label}`} disabled>
     <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7.5 1.2v7.6L2 5z" /></svg>
   </button>
-  <div class="shelf-track">
+  <div class="shelf-track at-start">
     <slot />
   </div>
   <button type="button" class="shelf-btn shelf-next" data-dir="1" aria-label={`Next ${label}`}>
@@ -27,6 +27,7 @@ const { label, itemWidth } = Astro.props;
     const sync = () => {
       prev.disabled = track.scrollLeft <= 1;
       next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+      track.classList.toggle('at-start', prev.disabled);
       track.classList.toggle('at-end', next.disabled);
     };
     shelf.addEventListener('click', e => {
@@ -55,8 +56,15 @@ const { label, itemWidth } = Astro.props;
     scrollbar-width: none;
     padding: 0.5rem 0 1.5rem;
     margin: -0.5rem 0 -1.5rem;
-    mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent 100%);
+    /* Fade whichever edge still has cards beyond it. */
+    --fade-l: 48px;
+    --fade-r: 48px;
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+  }
+
+  .shelf-track.at-start {
+    --fade-l: 0px;
   }
 
   .shelf-track::-webkit-scrollbar {
@@ -64,6 +72,10 @@ const { label, itemWidth } = Astro.props;
   }
 
   .shelf-track.at-end {
+    --fade-r: 0px;
+  }
+
+  .shelf-track.at-start.at-end {
     mask-image: none;
     -webkit-mask-image: none;
   }
