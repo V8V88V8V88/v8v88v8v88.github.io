@@ -4,6 +4,11 @@ interface Props {
   showRss?: boolean;
 }
 const { showRss = false } = Astro.props;
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (path: string) => {
+  const p = path.replace(/\/$/, '') || '/';
+  return (p === '/' ? here === '/' : here === p || here.startsWith(p + '/')) ? 'page' : undefined;
+};
 ---
 <footer class="site-footer">
   <div class="footer-glass">
@@ -14,11 +19,11 @@ const { showRss = false } = Astro.props;
       </div>
       <nav class="footer-nav">
         <div class="footer-nav-links">
-          <a href="/">Home</a>
-          <a href="/blogs/">Blogs</a>
-          <a href="/projects/">Projects</a>
-          <a href="/about/">About</a>
-          <a href="/contact/">Contact</a>
+          <a href="/" data-label="Home" aria-current={current('/')}>Home</a>
+          <a href="/blogs/" data-label="Blogs" aria-current={current('/blogs/')}>Blogs</a>
+          <a href="/projects/" data-label="Projects" aria-current={current('/projects/')}>Projects</a>
+          <a href="/about/" data-label="About" aria-current={current('/about/')}>About</a>
+          <a href="/contact/" data-label="Contact" aria-current={current('/contact/')}>Contact</a>
         </div>
         <div class="footer-socials">
           <div class="footer-social-icons">

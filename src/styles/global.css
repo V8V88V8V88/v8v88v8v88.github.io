@@ -428,13 +428,10 @@ html.light-mode nav a {
 
 nav a:hover {
     color: #fff;
-    background-color: rgba(255, 255, 255, 0.08);
-    transform: translateY(-1px);
 }
 
 html.light-mode nav a:hover {
     color: #000;
-    background-color: rgba(0, 0, 0, 0.05);
 }
 
 /* --- Pill selected highlight (commented out for comparison) ---
@@ -485,13 +482,10 @@ html.light-mode .logo a {
 
 .logo a:hover {
     color: #fff;
-    background-color: rgba(255, 255, 255, 0.12);
-    transform: translateY(-1px);
 }
 
 html.light-mode .logo a:hover {
     color: #000;
-    background-color: rgba(0, 0, 0, 0.08);
 }
 
 /* --- Pill selected highlight for logo (commented out for comparison) ---
@@ -637,7 +631,9 @@ html.light-mode .footer-nav-links a {
     color: rgba(0, 0, 0, 0.6);
 }
 
-html.light-mode .footer-nav-links a:hover {
+html.light-mode .footer-nav-links a:hover,
+html.light-mode .footer-nav-links a:active,
+html.light-mode .footer-nav-links a[aria-current="page"] {
     color: #000;
 }
 
@@ -787,8 +783,25 @@ html.light-mode .footer-tagline {
     gap: 0.5rem;
 }
 
-.footer-nav-links a:hover {
+.footer-nav-links a {
+    flex-direction: column;
+    gap: 0;
+}
+
+.footer-nav-links a::after {
+    content: attr(data-label);
+    font-weight: 700;
+    height: 0;
+    visibility: hidden;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.footer-nav-links a:hover,
+.footer-nav-links a:active,
+.footer-nav-links a[aria-current="page"] {
     color: #fff;
+    font-weight: 700;
 }
 
 .footer-socials {
@@ -2109,18 +2122,6 @@ html.light-mode .contact h2 {
         padding: 0.2rem 0.75rem;
         font-size: var(--fs-sm);
         border-radius: 12px;
-    }
-
-    .nav-menu a:hover {
-        background: rgba(255, 255, 255, 0.1);
-    }
-
-    html.light-mode .nav-menu a:hover {
-        background: rgba(0, 0, 0, 0.06);
-    }
-
-    html.light-mode .nav-menu a:hover {
-        background: rgba(0, 0, 0, 0.06);
     }
 
     .nav-menu a[aria-current="page"],

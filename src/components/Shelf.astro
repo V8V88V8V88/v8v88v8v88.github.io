@@ -56,7 +56,6 @@ const { label, itemWidth } = Astro.props;
     scrollbar-width: none;
     padding: 0.5rem 0 1.5rem;
     margin: -0.5rem 0 -1.5rem;
-    /* Fade whichever edge still has cards beyond it. */
     --fade-l: 48px;
     --fade-r: 48px;
     mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
