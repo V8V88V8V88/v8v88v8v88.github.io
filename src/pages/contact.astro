@@ -1,7 +1,7 @@
 ---
 import { iconSvg } from '../data/icons';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { contactPageContacts, getSameAsUrls, getTerminalContactJson } from '../data/contacts';
+import { contactPageContacts, terminalContacts, getSameAsUrls, getTerminalContactJson } from '../data/contacts';
 const dockContacts = contactPageContacts.filter((contact) => contact.id !== 'youtube');
 const dockItems = [
   ...dockContacts.slice(0, 2),
@@ -121,7 +121,7 @@ import { neofetchMarkup } from '../data/terminal';
   <script>
     import '../scripts/terminal-window.js';
   </script>
-  <script is:inline define:vars={{ terminalContactJson: getTerminalContactJson(), terminalContacts: contactPageContacts, neofetchMarkup }}>
+  <script is:inline define:vars={{ terminalContactJson: getTerminalContactJson(), terminalContacts, neofetchMarkup }}>
     const clock = document.getElementById('live-clock');
     if (clock) {
       const pad = (n) => String(n).padStart(2, '0');
@@ -150,7 +150,19 @@ import { neofetchMarkup } from '../data/terminal';
     }
     shortcuts.set('terminal', { label: 'Terminal', url: '/contact/' });
 
+    function openInApp(url) {
+      const frame = document.createElement('iframe');
+      frame.hidden = true;
+      frame.src = url;
+      document.body.appendChild(frame);
+      setTimeout(() => frame.remove(), 3000);
+    }
+
     function openShortcut(contact) {
+      if (/^(gemini|gopher):/.test(contact.url)) {
+        openInApp(contact.url);
+        return `Opening <a href="${escapeHtml(contact.url)}" class="terminal-link">${escapeHtml(contact.url)}</a>… didn't work? try with <a href="https://github.com/V8V88V8V88/eva" target="_blank" rel="noopener noreferrer" class="terminal-link">eva</a>`;
+      }
       if (contact.url.startsWith('mailto:')) window.location.href = contact.url;
       else window.open(contact.url, '_blank', 'noopener,noreferrer');
       return `Opening <a href="${escapeHtml(contact.url)}" target="_blank" rel="noopener noreferrer" class="terminal-link">${escapeHtml(contact.label)}</a>…`;
@@ -163,7 +175,8 @@ import { neofetchMarkup } from '../data/terminal';
           .map((name) => `<span class="terminal-accent">${name}</span>`).join(', ');
         const profiles = terminalContacts.map((contact) => {
           const names = [contact.id, ...(aliases[contact.id] || [])].join(' / ');
-          return `<a href="${escapeHtml(contact.url)}" target="_blank" rel="noopener noreferrer" class="terminal-link">${escapeHtml(contact.label)}</a> — ${escapeHtml(names)}`;
+          const target = /^(gemini|gopher):/.test(contact.url) ? '' : ' target="_blank" rel="noopener noreferrer"';
+          return `<a href="${escapeHtml(contact.url)}"${target} class="terminal-link">${escapeHtml(contact.label)}</a> — ${escapeHtml(names)}`;
         }).join('\n');
         return `commands: ${commandNames}\n\n${profiles}\n\n<span class="terminal-accent">terminal</span>: open a fresh terminal in a new tab`;
       },
