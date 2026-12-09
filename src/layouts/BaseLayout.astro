@@ -17,12 +17,14 @@ interface Props {
   preloadSerif?: boolean;
 }
 
+const defaultOgImage = 'https://v8v88v8v88.com/images/og.png';
+
 const {
   title,
   description,
   canonical,
   ogType = 'website',
-  ogImage = 'https://v8v88v8v88.com/images/avatar.webp',
+  ogImage = defaultOgImage,
   twitterSite,
   twitterCreator,
   showRss = false,
@@ -59,6 +61,7 @@ const {
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:image" content={ogImage} />
+  {ogImage === defaultOgImage && <meta property="og:image:alt" content="Hey, I'm Vaibhav. systems dev × linux × foss × design" />}
   {ogType === 'website' && <meta property="og:site_name" content="V8V88V8V88" />}
   <meta name="twitter:card" content="summary_large_image" />
   {twitterSite && <meta name="twitter:site" content={twitterSite} />}
