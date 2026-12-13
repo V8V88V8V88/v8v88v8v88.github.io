@@ -598,9 +598,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   padding: 104px clamp(1rem, 3.2vw, 2.4rem) 3rem;
 }
 .bento-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.95rem; }
-.bento-item { min-width: 0; overflow-wrap: anywhere; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 17px; padding: 1.22rem 1.12rem; transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease; position: relative; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 24px rgba(0, 0, 0, 0.2); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); text-decoration: none; color: inherit; }
+.bento-item { min-width: 0; overflow-wrap: anywhere; background: color-mix(in srgb, #fff 3%, #000); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 17px; padding: 1.22rem 1.12rem; transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease; position: relative; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 24px rgba(0, 0, 0, 0.2); text-decoration: none; color: inherit; }
 .bento-item::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 70%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent); }
-.bento-item:hover { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.15); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 32px rgba(0, 0, 0, 0.25); transform: translateY(-4px); }
+.bento-item:hover { background: color-mix(in srgb, #fff 5%, #000); border-color: rgba(255, 255, 255, 0.15); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 32px rgba(0, 0, 0, 0.25); transform: translateY(-4px); }
 .bento-hero { grid-column: span 8; display: flex; flex-direction: column; justify-content: center; min-height: 232px; position: relative; overflow: hidden; }
 .hero-title { font-family: var(--font-serif); font-size: clamp(2.35rem, 1.2rem + 2.9vw, 4.4rem); font-weight: 400; color: #fff; line-height: 1.15; margin-bottom: 0.42rem; }
 .hero-title .name { font-style: italic; color: rgba(255, 255, 255, 0.5); transition: color 0.3s ease; }
@@ -891,13 +891,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     padding: 0.45rem 0.32rem;
   }
   .bento-ascii {
-    font-size: clamp(0.1rem, 2.8vmin, 0.34rem);
     line-height: 1.08;
   }
   .bento-ascii pre {
+    flex: none;
     margin: 0 auto;
     width: max-content;
-    max-width: 100%;
+    max-width: none;
+    font-size: 10px;
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+    transform: scale(0.544);
   }
   .philosophy-text { font-size: var(--fs-md); line-height: 1.45; }
   .bento-item.bento-mood { padding: 0; }
@@ -933,8 +937,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     padding: 0.4rem 0.28rem;
   }
   .bento-ascii {
-    font-size: clamp(0.09rem, 2.6vmin, 0.3rem);
     line-height: 1.06;
+  }
+  .bento-ascii pre {
+    transform: scale(0.48);
   }
   .philosophy-text { font-size: var(--fs-base); }
   .player-art { width: 46px; height: 46px; }

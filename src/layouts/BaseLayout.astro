@@ -471,8 +471,11 @@ const {
       themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
       function resize() {
-        w = window.innerWidth;
-        h = window.innerHeight;
+        var nw = window.innerWidth;
+        var nh = window.innerHeight;
+        if (nw === w && nh <= h) return;
+        w = nw;
+        h = nh;
         canvas.width = w * dpr;
         canvas.height = h * dpr;
         canvas.style.width = w + 'px';

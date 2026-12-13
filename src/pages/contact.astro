@@ -1340,6 +1340,7 @@ I'm always open to collaborate on cool projects.`;
 
   @media (pointer: coarse) {
     .terminal-input { font-size: 16px; }
+    .terminal-input::placeholder { font-size: var(--fs-sm); }
   }
 
   @media (max-width: 768px) {
@@ -1371,6 +1372,7 @@ I'm always open to collaborate on cool projects.`;
     }
 
     .terminal-input { font-size: 16px; }
+    .terminal-input::placeholder { font-size: var(--fs-sm); }
 
     :global(body:has(.contact-page) .guestbook-btn) {
       bottom: max(84px, calc(env(safe-area-inset-bottom) + 68px));
@@ -1426,6 +1428,7 @@ I'm always open to collaborate on cool projects.`;
     }
 
     .terminal-header {
+      gap: 8px;
       padding: 9px 12px;
     }
 
@@ -1437,7 +1440,7 @@ I'm always open to collaborate on cool projects.`;
     }
 
     .terminal-header-spacer {
-      width: 44px;
+      display: none;
     }
 
     .terminal-dot {
@@ -1449,11 +1452,16 @@ I'm always open to collaborate on cool projects.`;
 
     .terminal-title {
       font-size: var(--fs-2xs);
+      letter-spacing: 0;
     }
 
     .terminal-body {
       font-size: var(--fs-xs);
       line-height: 1.6;
+    }
+
+    .terminal-input::placeholder {
+      font-size: var(--fs-xs);
     }
 
     .contact-page .contact {

@@ -242,22 +242,40 @@ const featuredProjects = pinnedRepos
         }
         heroTapCount = 0;
         playPop("tap");
-        if (showing) {
-          cliCmd.classList.remove("revealed");
-          cliCmd.classList.add("hiding");
-          setTimeout(function() { playPop("hide"); }, 220);
-          cliCmd.addEventListener("animationend", function handler(e) {
-            if (e.target !== cliCmd) return;
-            cliCmd.classList.remove("hiding");
-            heroH1.classList.remove("shimmer-off");
-            cliCmd.removeEventListener("animationend", handler);
-          });
-        } else {
-          cliCmd.classList.remove("hiding");
-          cliCmd.classList.add("revealed");
-          heroH1.classList.add("shimmer-off");
-          setTimeout(function() { playPop("show"); }, 220);
-        }
+        if (showing) hideCli();
+        else showCli();
+      });
+    }
+    var cliSlot = document.querySelector(".hero-cli-slot");
+    var cliHideTimer;
+    var CLI_STAY_MS = 6000;
+    function scheduleCliHide() {
+      clearTimeout(cliHideTimer);
+      cliHideTimer = setTimeout(function() {
+        if (cliCmd.matches(":hover, :focus-visible") || cliCmd.classList.contains("copied")) scheduleCliHide();
+        else hideCli();
+      }, CLI_STAY_MS);
+    }
+    function showCli() {
+      cliCmd.classList.remove("hiding");
+      cliCmd.classList.add("revealed");
+      cliSlot.classList.add("is-open");
+      heroH1.classList.add("shimmer-off");
+      setTimeout(function() { playPop("show"); }, 220);
+      scheduleCliHide();
+    }
+    function hideCli() {
+      if (!cliCmd.classList.contains("revealed")) return;
+      clearTimeout(cliHideTimer);
+      cliCmd.classList.remove("revealed");
+      cliCmd.classList.add("hiding");
+      setTimeout(function() { playPop("hide"); }, 220);
+      cliCmd.addEventListener("animationend", function handler(e) {
+        if (e.target !== cliCmd) return;
+        cliCmd.classList.remove("hiding");
+        cliSlot.classList.remove("is-open");
+        heroH1.classList.remove("shimmer-off");
+        cliCmd.removeEventListener("animationend", handler);
       });
     }
     if (cliCmd) {
@@ -279,6 +297,7 @@ const featuredProjects = pinnedRepos
             cliIconPath.setAttribute("d", copyIconPath);
             cliCmd.classList.remove("copied");
             copying = false;
+            if (cliCmd.classList.contains("revealed")) scheduleCliHide();
           }, 1500);
         } catch (_) { copying = false; }
       });
@@ -294,18 +313,23 @@ const featuredProjects = pinnedRepos
     --shimmer-highlight: rgba(255, 255, 255, 0.77);
     --hero-ink: rgba(255, 255, 255, 0.76);
     --shimmer-cycle: 8s;
+    --hero-shift: 0.85rem;
     display: grid;
     justify-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0 0;
+    padding: 0.5rem 0 var(--hero-shift);
+    margin-top: calc(-1 * var(--hero-shift));
     margin-bottom: 0;
   }
   .hero-cli-slot {
     display: flex;
     justify-content: center;
-    align-items: center;
-    min-height: 2rem;
+    align-items: flex-end;
+    height: 0;
     width: 100%;
+    transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hero-cli-slot.is-open {
+    height: 2.5rem;
   }
   :global(main) .intro {
     margin-top: 0;
@@ -830,6 +854,7 @@ const featuredProjects = pinnedRepos
   }
 
   @media (max-width: 768px) {
+    .hero { --hero-shift: 0.45rem; }
     .about .intro { gap: 1rem; }
 
     /* Too many lines on a phone to centre comfortably. */
@@ -861,6 +886,7 @@ const featuredProjects = pinnedRepos
   }
 
   @media (max-width: 480px) {
+    .hero { --hero-shift: 0.22rem; }
 
     .now-status {
       font-size: var(--fs-2xs);
@@ -890,6 +916,7 @@ const featuredProjects = pinnedRepos
     }
     .cli-cmd.revealed,
     .cli-cmd.hiding { animation-duration: 1ms; }
+    .hero-cli-slot { transition: none; }
     .cli-cmd.copied::after,
     .cli-cmd.copied .cli-icon { animation: none; }
   }

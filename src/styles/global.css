@@ -576,10 +576,7 @@ html.light-mode section {
             rgba(255, 255, 255, 0.06) 0%,
             rgba(255, 255, 255, 0.02) 50%,
             rgba(255, 255, 255, 0) 100%),
-        rgba(20, 20, 20, 0.28);
-
-    backdrop-filter: blur(40px) saturate(180%);
-    -webkit-backdrop-filter: blur(40px) saturate(180%);
+        color-mix(in srgb, rgb(20, 20, 20) 28%, #000);
 
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow:
@@ -1241,13 +1238,12 @@ html.light-mode a:hover {
 /* ========================================= */
 
 .about {
-    background: rgba(255, 255, 255, 0.03);
+    background: color-mix(in srgb, #fff 3%, #000);
     padding: 2rem;
     border-radius: 20px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     margin: 2rem 0;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    transition: background-color 0.3s ease;
 }
 
 .about h2 {
@@ -1341,9 +1337,8 @@ html.light-mode .hero p {
     position: relative;
     padding: 2rem;
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    --pcard-under: color-mix(in srgb, #fff 3%, #000);
+    background: var(--pcard-under);
     transition: all 0.3s ease;
     border: 1px solid rgba(255, 255, 255, 0.08);
     margin: 2rem 0;
@@ -1365,8 +1360,6 @@ html.light-mode .projects {
     background: rgba(255, 255, 255, 0.035);
     border-radius: 16px;
     overflow: hidden;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
@@ -1427,10 +1420,8 @@ html.light-mode .project-item a {
     margin: 2rem 0;
     padding: 2rem;
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.03);
+    background: color-mix(in srgb, #fff 3%, #000);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
 }
 
 html.light-mode .posts {
@@ -1804,11 +1795,9 @@ html.light-mode .menu-toggle span {
 .contact {
     padding: 2rem;
     margin: 2rem 0;
-    background: rgba(255, 255, 255, 0.03);
+    background: color-mix(in srgb, #fff 3%, #000);
     border-radius: 20px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
 }
 
@@ -2581,6 +2570,17 @@ html.light-mode main>section.contact {
     border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
+html.light-mode main>section.about,
+html.light-mode main>section.projects,
+html.light-mode main>section.posts,
+html.light-mode main>section.contact {
+    background-color: color-mix(in srgb, #000 3%, #f9f8f7);
+}
+
+html.light-mode main>section.projects {
+    --pcard-under: color-mix(in srgb, #000 3%, #f9f8f7);
+}
+
 html.light-mode main>section.hero,
 html.light-mode main>section.intro {
     background-color: transparent;
@@ -2929,7 +2929,7 @@ html.light-mode #bg-canvas {
 
     nav {
         justify-content: center;
-        gap: clamp(0.58rem, 2.6vw, 0.8rem);
+        gap: clamp(0.7rem, 3.9vw, 1.15rem);
     }
 
     .logo,
