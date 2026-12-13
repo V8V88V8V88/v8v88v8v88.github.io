@@ -21,6 +21,7 @@ interface Props {
   zoom?: string | null;
   zoomWidth?: number;
   zoomHeight?: number;
+  thumbZoom?: boolean;
   mono?: boolean;
   mainTag?: 'a' | 'button' | 'div';
   mainClass?: string;
@@ -38,6 +39,7 @@ const {
   zoom,
   zoomWidth,
   zoomHeight,
+  thumbZoom = true,
   mono = false,
   mainTag = href ? 'a' : 'div',
   mainClass,
@@ -56,7 +58,11 @@ const linkAttrs = mainTag === 'a'
 ---
 <div class:list={['lrow', hasThumb && 'has-thumb', mono && 'is-mono', extraClass]} {...rest}>
   <div class="lrow-head">
-    {thumb ? (
+    {thumb && !thumbZoom ? (
+      <div class="lrow-thumb" data-project-origin aria-hidden="true">
+        <img src={thumb} alt="" width="112" height="112" loading="lazy" decoding="async" />
+      </div>
+    ) : thumb ? (
       <button
         type="button"
         class="lrow-thumb"

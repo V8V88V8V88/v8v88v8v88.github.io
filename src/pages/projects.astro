@@ -5,12 +5,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import ProjectDialog from '../components/ProjectDialog.astro';
 import ListRow from '../components/ListRow.astro';
-import ImageZoom from '../components/ImageZoom.astro';
 import Shelf from '../components/Shelf.astro';
 import { getProjects, pinnedRepos, projectOrder } from '../data/projects';
 import { getLanguageMeta } from '../data/languageIcons';
 import { iconSvg } from '../data/icons';
 import { createSvgSprite } from '../data/svgSprite';
+import { hostOf, projectDialogData } from '../data/projectDialog';
 import sharp from 'sharp';
 
 const projects = await getProjects();
@@ -66,13 +66,6 @@ for (const project of projects) {
   shotSizes.set(project.image, { width, height });
 }
 
-function getHostedLabel(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return url;
-  }
-}
 ---
 <BaseLayout
   title="Projects | V8"
@@ -188,35 +181,27 @@ function getHostedLabel(url: string): string {
           <ListRow
             class="project-item"
             data-lang={project.langFilter}
+            {...projectDialogData({ ...project, width: project.image ? shotSizes.get(project.image)!.width : undefined, height: project.image ? shotSizes.get(project.image)!.height : undefined })}
             mono
             title={project.name}
             description={project.description}
             thumb={project.image ? getPreviewImage(project.image) : null}
-            zoom={project.image}
-            zoomWidth={project.image ? shotSizes.get(project.image)!.width : undefined}
-            zoomHeight={project.image ? shotSizes.get(project.image)!.height : undefined}
-            mainTag={project.image ? 'button' : 'div'}
-            mainClass={project.image ? 'project-main project-toggle' : 'project-main'}
-            mainAttrs={project.image ? { 'aria-expanded': 'false', 'aria-controls': `shot-${project.repoName}` } : {}}
+            thumbZoom={false}
+            mainTag="button"
+            mainClass="project-main"
+            mainAttrs={{ 'data-project-open': '', 'aria-haspopup': 'dialog' }}
           >
             {!project.image && (
-              <div slot="thumb" class="lang-card" style={`--lang-color: ${langMeta.color};`}>
-                <div class="lang-icon" set:html={langIcons.get(project.language)}></div>
+              <div slot="thumb" class="lang-card" data-project-origin style={`--lang-color: ${langMeta.color};`}>
+                <div class="lang-icon" data-project-icon set:html={langIcons.get(project.language)}></div>
               </div>
             )}
             <Fragment slot="actions">
               {project.homepage && (
-                <a class="project-link" href={project.homepage} target="_blank" rel="noopener noreferrer" title={getHostedLabel(project.homepage)} aria-label={`Open ${getHostedLabel(project.homepage)}`}><i class="fas fa-globe" aria-hidden="true" set:html={globeIcon} /></a>
+                <a class="project-link" href={project.homepage} target="_blank" rel="noopener noreferrer" title={hostOf(project.homepage)} aria-label={`Open ${hostOf(project.homepage)}`}><i class="fas fa-globe" aria-hidden="true" set:html={globeIcon} /></a>
               )}
               <a class="project-link" href={project.url} target="_blank" rel="noopener noreferrer" title="GitHub" aria-label={`${project.name} on GitHub`}><i class="fab fa-github" aria-hidden="true" set:html={githubIcon} /></a>
             </Fragment>
-            {project.image && (
-              <div class="project-shot" id={`shot-${project.repoName}`}>
-                <div class="project-shot-inner">
-                  <img data-src={project.image} alt={`${project.name} screenshot`} width={shotSizes.get(project.image)!.width} height={shotSizes.get(project.image)!.height} decoding="async" />
-                </div>
-              </div>
-            )}
           </ListRow>
         );
       })}
@@ -245,7 +230,6 @@ function getHostedLabel(url: string): string {
       ))}
     </div>
     <ProjectDialog />
-    <ImageZoom />
     <script is:inline>
       try {
         if (localStorage.getItem('projects-view') === 'cards') document.querySelector('.project-list').classList.add('is-cards');
@@ -699,20 +683,10 @@ function getHostedLabel(url: string): string {
           }
         });
       }
-      document.querySelectorAll('.project-toggle').forEach(toggle => {
-        const item = toggle.closest('.project-item');
-        const img = item.querySelector('.project-shot img');
-        const load = () => { if (!img.src) img.src = img.dataset.src; };
-        toggle.addEventListener('pointerenter', load);
-        toggle.addEventListener('focus', load);
-        toggle.addEventListener('click', () => {
-          load();
-          const open = toggle.getAttribute('aria-expanded') !== 'true';
-          toggle.setAttribute('aria-expanded', String(open));
-          item.classList.toggle('is-open', open);
-          playPop(open);
-        });
+      document.addEventListener('click', e => {
+        if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.target.closest?.('[data-project-open]')) playPop(true);
       });
+      document.getElementById('project-dialog')?.addEventListener('close', () => playPop(false));
 
       if (canHover && projectList) {
         let focal = null;
@@ -1117,52 +1091,6 @@ function getHostedLabel(url: string): string {
   filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.3));
 }
 
-:global(.project-toggle) {
-  cursor: zoom-in;
-}
-
-:global(.project-item.is-open .project-toggle) {
-  cursor: zoom-out;
-}
-
-.project-shot {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-:global(.project-item.is-open) .project-shot {
-  grid-template-rows: 1fr;
-}
-
-.project-shot-inner {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.project-shot img {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: min(70vh, 42rem);
-  margin: 0.9rem auto 0.4rem;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  opacity: 0;
-  transform: translateY(-0.4rem);
-  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-:global(.project-item.is-open) .project-shot img {
-  opacity: 1;
-  transform: none;
-}
-
-:global(html.light-mode) .project-shot img {
-  border-color: rgba(0, 0, 0, 0.1);
-}
-
 .lang-card {
   width: 100%;
   height: 100%;
@@ -1221,9 +1149,7 @@ function getHostedLabel(url: string): string {
 @media (prefers-reduced-motion: reduce) {
   .lang-card,
   .lang-icon,
-  .project-link,
-  .project-shot,
-  .project-shot img {
+  .project-link {
     transition-duration: 0.01ms;
   }
 }

@@ -47,7 +47,7 @@ import { iconSvg } from '../data/icons';
 
     const visibleSiblings = (card: HTMLElement) => {
       const scope = card.closest('.shelf-track') || document;
-      return [...scope.querySelectorAll<HTMLElement>('.pcard')].filter(c => c.offsetParent);
+      return [...scope.querySelectorAll<HTMLElement>('[data-project]')].filter(c => c.offsetParent);
     };
 
     const fill = (card: HTMLElement) => {
@@ -67,7 +67,7 @@ import { iconSvg } from '../data/icons';
         img.removeAttribute('src');
         img.hidden = true;
         icon.hidden = false;
-        icon.innerHTML = card.querySelector('.pcard-thumb-placeholder')?.innerHTML || '';
+        icon.innerHTML = card.querySelector('[data-project-icon]')?.innerHTML || '';
       }
       site.hidden = !d.homepage;
       if (d.homepage) {
@@ -82,13 +82,15 @@ import { iconSvg } from '../data/icons';
       }
     };
 
+    const originOf = (card: HTMLElement) => card.querySelector<HTMLElement>('[data-project-origin]') || card;
+
     const flip = (card: HTMLElement, reverse: boolean) => {
-      const from = card.getBoundingClientRect();
+      const from = originOf(card).getBoundingClientRect();
       const to = frame.getBoundingClientRect();
       const dx = from.left + from.width / 2 - (to.left + to.width / 2);
       const dy = from.top + from.height / 2 - (to.top + to.height / 2);
       const frames = [
-        { transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width}, ${from.height / to.height})`, opacity: 0.4 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width}, ${from.height / to.height})`, opacity: reverse ? 0 : 0.4 },
         { transform: 'none', opacity: 1 },
       ];
       if (reverse) frames.reverse();
@@ -109,7 +111,8 @@ import { iconSvg } from '../data/icons';
       closing = true;
       const done = () => { closing = false; dialog.close(); };
       const card = cards[index];
-      const onScreen = card && card.getBoundingClientRect().bottom > 0 && card.getBoundingClientRect().top < window.innerHeight;
+      const rect = card && originOf(card).getBoundingClientRect();
+      const onScreen = rect && rect.bottom > 0 && rect.top < window.innerHeight;
       if (calm.matches || !onScreen) { done(); return; }
       dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease', pseudoElement: '::backdrop' });
       flip(card, true).onfinish = done;
@@ -131,10 +134,10 @@ import { iconSvg } from '../data/icons';
     };
 
     document.addEventListener('click', e => {
-      const main = (e.target as Element).closest?.('.pcard-main');
+      const main = (e.target as Element).closest?.('[data-project-open]');
       if (!main || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      open(main.closest<HTMLElement>('.pcard')!);
+      open(main.closest<HTMLElement>('[data-project]')!);
     });
     prev.addEventListener('click', () => step(-1));
     next.addEventListener('click', () => step(1));
@@ -148,7 +151,7 @@ import { iconSvg } from '../data/icons';
     dialog.addEventListener('click', e => { if (e.target === dialog) close(); });
     dialog.addEventListener('close', () => {
       img.removeAttribute('src');
-      cards[index]?.querySelector<HTMLElement>('.pcard-main')?.focus({ preventScroll: true });
+      cards[index]?.querySelector<HTMLElement>('[data-project-open]')?.focus({ preventScroll: true });
     });
   }
 </script>

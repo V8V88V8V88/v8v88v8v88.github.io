@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { iconSvg } from '../data/icons';
+import { hostOf, projectDialogData } from '../data/projectDialog';
 
 interface Props {
   name: string;
@@ -34,14 +35,6 @@ const {
   ...rest
 } = Astro.props;
 
-function hostOf(link: string): string {
-  try {
-    return new URL(link).hostname.replace(/^www\./, '');
-  } catch {
-    return link;
-  }
-}
-
 function getCoverImage(src: string): string {
   const cover = src.replace(/^\/images\/(.+)\.\w+$/, '/images/covers/$1.webp');
   return existsSync(path.join(process.cwd(), 'public', cover)) ? cover : src;
@@ -52,28 +45,18 @@ const full = image ? await sharp(path.join(process.cwd(), 'public', image)).meta
 ---
 <div
   class="pcard"
-  data-name={name}
-  data-description={description}
-  data-url={url}
-  data-homepage={homepage || undefined}
-  data-host={homepage ? hostOf(homepage) : undefined}
-  data-language={language && language !== 'Unknown' ? language : undefined}
-  data-stars={stars > 0 ? stars : undefined}
-  data-category={category}
-  data-full={image || undefined}
-  data-fw={full?.width}
-  data-fh={full?.height}
+  {...projectDialogData({ name, description, url, homepage, language, stars, category, image, width: full?.width, height: full?.height })}
   {...rest}
 >
   <div class:list={['pcard-link', cover && 'has-cover']} style={cover ? `--pcard-img: url('${cover}')` : undefined}>
     {cover ? (
       <img src={cover} alt={`${name} project cover`} loading="lazy" class="pcard-thumb" />
     ) : (
-      <div class="pcard-thumb pcard-thumb-placeholder" aria-hidden="true" set:html={icon} />
+      <div class="pcard-thumb pcard-thumb-placeholder" data-project-icon aria-hidden="true" set:html={icon} />
     )}
     <div class="pcard-body">
       <div class="pcard-meta">
-        <h3><a class="pcard-main" href={url} target="_blank" rel="noopener noreferrer">{name}</a></h3>
+        <h3><a class="pcard-main" data-project-open href={url} target="_blank" rel="noopener noreferrer">{name}</a></h3>
         <div class="pcard-links">
           {homepage && (
             <a class="pcard-icon" href={homepage} target="_blank" rel="noopener noreferrer" title={hostOf(homepage)} aria-label={`Open ${hostOf(homepage)}`} set:html={globeIcon} />
