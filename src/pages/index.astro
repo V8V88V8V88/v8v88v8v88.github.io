@@ -59,9 +59,8 @@ const featuredProjects = pinnedRepos
         <button type="button" class="cli-cmd" data-cmd="curl https://v8v88v8v88.com/api/cli" title="Click to copy" aria-label="Copy CLI command">
           <span class="cli-prompt">$</span>
           <span class="cli-text">curl v8v88v8v88.com/api/cli</span>
-          <svg class="cli-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
-          </svg>
+          <i class="fas fa-copy cli-icon cli-icon-copy" aria-hidden="true" set:html={iconSvg('fas fa-copy')} />
+          <i class="fas fa-check cli-icon cli-icon-check" aria-hidden="true" set:html={iconSvg('fas fa-check')} />
         </button>
       </div>
     </section>
@@ -281,8 +280,6 @@ const featuredProjects = pinnedRepos
     if (cliCmd) {
       var cliText = cliCmd.querySelector(".cli-text");
       var originalText = cliText.textContent;
-      var cliIconPath = cliCmd.querySelector(".cli-icon path");
-      var copyIconPath = cliIconPath.getAttribute("d");
       var copying = false;
       cliCmd.addEventListener("click", async function() {
         if (copying) return;
@@ -290,11 +287,9 @@ const featuredProjects = pinnedRepos
         try {
           await navigator.clipboard.writeText(cliCmd.getAttribute("data-cmd"));
           cliText.textContent = "copied!";
-          cliIconPath.setAttribute("d", "m5 12 4 4 10-10");
           cliCmd.classList.add("copied");
           setTimeout(function() {
             cliText.textContent = originalText;
-            cliIconPath.setAttribute("d", copyIconPath);
             cliCmd.classList.remove("copied");
             copying = false;
             if (cliCmd.classList.contains("revealed")) scheduleCliHide();
@@ -556,12 +551,18 @@ const featuredProjects = pinnedRepos
     color: #1DB954;
   }
   .cli-icon {
-    width: 14px;
-    height: 14px;
-    flex: 0 0 14px;
+    font-size: 13px;
+    flex: none;
     line-height: 1;
     color: rgba(255, 255, 255, 0.2);
     transition: color 0.3s ease;
+  }
+  .cli-icon-check,
+  .cli-cmd.copied .cli-icon-copy {
+    display: none;
+  }
+  .cli-cmd.copied .cli-icon-check {
+    display: inline-block;
   }
   .cli-cmd.revealed .cli-icon {
     color: rgba(255, 255, 255, 0.5);

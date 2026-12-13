@@ -95,14 +95,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
         <div class="player-controls">
           <button class="player-btn" id="player-prev" aria-label="Previous track" title="Previous">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            <i class="fas fa-backward-step" aria-hidden="true" set:html={iconSvg('fas fa-backward-step')} />
           </button>
           <button class="player-btn player-btn-play" id="player-toggle" aria-label="Play" title="Play">
-            <svg class="icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            <svg class="icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+            <i class="fas fa-play icon-play" aria-hidden="true" set:html={iconSvg('fas fa-play')} />
+            <i class="fas fa-pause icon-pause" aria-hidden="true" set:html={iconSvg('fas fa-pause')} />
           </button>
           <button class="player-btn" id="player-next" aria-label="Next track" title="Next">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M16 6h2v12h-2zM6 6v12l8.5-6z"/></svg>
+            <i class="fas fa-forward-step" aria-hidden="true" set:html={iconSvg('fas fa-forward-step')} />
           </button>
         </div>
         <audio id="player-audio" preload="none"></audio>
@@ -672,6 +672,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 .player-btn:active { transform: scale(0.9); }
 .player-btn-play { width: 30px; height: 30px; background: #1DB954; color: #06240f; }
 .player-btn-play:hover { background: #22d35e; color: #06240f; }
+.player-btn i { font-size: 11px; }
+.player-btn-play i { font-size: 12px; }
 .player-btn-play .icon-play { margin-left: 2px; }
 .player-btn-play .icon-pause { display: none; }
 .player-btn-play.playing .icon-play { display: none; }

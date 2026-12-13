@@ -1,5 +1,5 @@
 ---
-import { iconSvg } from '../data/icons';
+import { iconSvg, iconDataUri } from '../data/icons';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { contactPageContacts, terminalContacts, getSameAsUrls, getTerminalContactJson } from '../data/contacts';
 const dockContacts = contactPageContacts.filter((contact) => contact.id !== 'youtube');
@@ -44,9 +44,9 @@ import { neofetchMarkup } from '../data/terminal';
         <div class="terminal-window" id="terminal-window">
         <div class="terminal-header" id="terminal-header" tabindex="0" aria-label="Move terminal with arrow keys; double-click to maximize" title="Drag to move · Double-click to maximize">
           <div class="terminal-controls">
-            <button type="button" class="terminal-dot red" id="btn-close" title="Close" aria-label="Close terminal"></button>
-            <button type="button" class="terminal-dot yellow" id="btn-minimize" title="Minimize" aria-label="Minimize terminal"></button>
-            <button type="button" class="terminal-dot green" id="btn-maximize" title="Maximize" aria-label="Maximize terminal"></button>
+            <button type="button" class="terminal-dot red" style={`--dot-glyph: ${iconDataUri('fas fa-xmark', '#4d0000')}`} id="btn-close" title="Close" aria-label="Close terminal"></button>
+            <button type="button" class="terminal-dot yellow" style={`--dot-glyph: ${iconDataUri('fas fa-minus', '#593300')}`} id="btn-minimize" title="Minimize" aria-label="Minimize terminal"></button>
+            <button type="button" class="terminal-dot green" style={`--dot-glyph: ${iconDataUri('fas fa-up-right-and-down-left-from-center', '#004812')}; --dot-glyph-max: ${iconDataUri('fas fa-down-left-and-up-right-to-center', '#004812')}`} id="btn-maximize" title="Maximize" aria-label="Maximize terminal"></button>
           </div>
           <span class="terminal-title">v8v88v8v88@ecOSystem ~ /contact</span>
           <div class="terminal-header-spacer" aria-hidden="true"></div>
@@ -90,10 +90,7 @@ import { neofetchMarkup } from '../data/terminal';
               aria-label="Minimize terminal"
             >
               <div class="dock-icon-tile">
-                <svg class="dock-glyph dock-terminal-glyph" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="2.5" y="4" width="19" height="16" rx="3" />
-                  <path d="m6.5 9 3 3-3 3M13 15h4" />
-                </svg>
+                <i class="fas fa-terminal dock-glyph" aria-hidden="true" set:html={iconSvg('fas fa-terminal')} />
               </div>
               <span class="dock-dot" aria-hidden="true"></span>
             </button>
@@ -678,26 +675,15 @@ I'm always open to collaborate on cool projects.`;
     border-radius: 50%;
     background-repeat: no-repeat;
     background-position: center;
-    background-size: 8px 8px;
+    background-image: var(--dot-glyph);
+    background-size: 7px 7px;
     opacity: 0;
     transition: opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1);
     pointer-events: none;
   }
 
-  .terminal-dot.red::before {
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path stroke='%234d0000' stroke-width='1.3' stroke-linecap='round' d='M3.6 3.6l4.8 4.8M8.4 3.6l-4.8 4.8'/></svg>");
-  }
-
-  .terminal-dot.yellow::before {
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path stroke='%23593300' stroke-width='1.35' stroke-linecap='round' d='M2.75 6h6.5'/></svg>");
-  }
-
-  .terminal-dot.green::before {
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%23004812' d='M3.2 3.2h3.5L3.2 6.7zm5.6 5.6H5.3L8.8 5.3z'/></svg>");
-  }
-
   .terminal-window.maximized .terminal-dot.green::before {
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%23004812' d='M6.7 3.2v3.5H3.2zm-1.4 5.6v-3.5H8.8z'/></svg>");
+    background-image: var(--dot-glyph-max);
   }
 
   /* Vibrant liquid candy colors + icons on cluster/button hover */
@@ -1128,12 +1114,6 @@ I'm always open to collaborate on cool projects.`;
     color: rgba(255, 255, 255, 0.88);
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
     transition: color 0.2s ease, filter 0.2s ease;
-  }
-
-  .dock-terminal-glyph {
-    width: 1.15em;
-    height: 1.15em;
-    flex-shrink: 0;
   }
 
   .dock-item:hover .dock-icon-tile {

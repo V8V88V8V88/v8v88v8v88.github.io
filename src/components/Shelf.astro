@@ -1,4 +1,6 @@
 ---
+import { iconSvg } from '../data/icons';
+
 interface Props {
   label: string;
   itemWidth?: string;
@@ -8,13 +10,13 @@ const { label, itemWidth } = Astro.props;
 ---
 <div class="shelf" data-shelf style={itemWidth ? `--shelf-item: ${itemWidth}` : undefined}>
   <button type="button" class="shelf-btn shelf-prev" data-dir="-1" aria-label={`Previous ${label}`} disabled>
-    <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7.5 1.2v7.6L2 5z" /></svg>
+    <i class="fas fa-caret-left" aria-hidden="true" set:html={iconSvg('fas fa-caret-left')} />
   </button>
   <div class="shelf-track at-start">
     <slot />
   </div>
   <button type="button" class="shelf-btn shelf-next" data-dir="1" aria-label={`Next ${label}`}>
-    <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 1.2v7.6L8 5z" /></svg>
+    <i class="fas fa-caret-right" aria-hidden="true" set:html={iconSvg('fas fa-caret-right')} />
   </button>
 </div>
 
@@ -139,10 +141,8 @@ const { label, itemWidth } = Astro.props;
     right: -1.85rem;
   }
 
-  .shelf-btn svg {
-    width: 1.1rem;
-    height: 1.1rem;
-    fill: currentColor;
+  .shelf-btn i {
+    font-size: 1.1rem;
   }
 
   .shelf-btn:hover {

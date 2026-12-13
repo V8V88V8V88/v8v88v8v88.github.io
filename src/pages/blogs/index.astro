@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { iconSvg } from '../../data/icons';
 import Card from '../../components/Card.astro';
 import ListRow from '../../components/ListRow.astro';
 import ImageZoom from '../../components/ImageZoom.astro';
@@ -43,10 +44,9 @@ const blogSchema = {
     </section>
 
     <div class="posts-toolbar">
-      <span class="posts-count">{posts.length} posts</span>
       <button type="button" class="view-toggle" id="blogs-view-toggle" aria-pressed="false" aria-label="Show as list" title="Show as list">
-        <svg class="view-icon view-icon-list" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        <svg class="view-icon view-icon-cards" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="2" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="9" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="9" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+        <i class="fas fa-list view-icon view-icon-list" aria-hidden="true" set:html={iconSvg('fas fa-list')} />
+        <i class="fas fa-table-cells-large view-icon view-icon-cards" aria-hidden="true" set:html={iconSvg('fas fa-table-cells-large')} />
       </button>
     </div>
 
@@ -136,7 +136,7 @@ const blogSchema = {
     justify-content: center;
     align-items: center;
     overflow: hidden;
-    margin: 1rem auto 3rem;
+    margin: 1rem auto 1.5rem;
     border-radius: 24px;
     background: linear-gradient(145deg, #0a0a0a 0%, #1a1a1a 100%);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -350,29 +350,18 @@ const blogSchema = {
   .posts-toolbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 1rem;
-    margin: 0 auto 0.85rem;
+    margin: 0 auto 0.5rem;
     padding: 0 clamp(0px, 2vw, 2rem);
-  }
-
-  .posts-count {
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
-    letter-spacing: 0.01em;
-    color: rgba(255, 255, 255, 0.4);
-  }
-
-  :global(html.light-mode) .posts-count {
-    color: rgba(0, 0, 0, 0.45);
   }
 
   .view-toggle {
     display: inline-flex;
     align-items: center;
     padding: 0.35rem 0.55rem;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: transparent;
+    border: 1px solid transparent;
     border-radius: 100px;
     color: rgba(255, 255, 255, 0.6);
     cursor: pointer;
@@ -380,24 +369,19 @@ const blogSchema = {
   }
 
   .view-toggle:hover {
-    background: rgba(255, 255, 255, 0.08);
     color: rgba(255, 255, 255, 0.8);
   }
 
   :global(html.light-mode) .view-toggle {
-    background: rgba(0, 0, 0, 0.04);
-    border-color: rgba(0, 0, 0, 0.1);
     color: rgba(0, 0, 0, 0.6);
   }
 
   :global(html.light-mode) .view-toggle:hover {
-    background: rgba(0, 0, 0, 0.06);
     color: rgba(0, 0, 0, 0.8);
   }
 
   .view-icon {
-    width: 1.15em;
-    height: 1.15em;
+    font-size: 1.15em;
   }
 
   .view-icon-cards,
@@ -440,7 +424,7 @@ const blogSchema = {
       height: auto;
       min-height: min(30vh, 220px);
       padding: 1.75rem 1.35rem;
-      margin: 0.35rem auto 2rem;
+      margin: 0.35rem auto 1rem;
       border-radius: 20px;
     }
 
@@ -474,7 +458,7 @@ const blogSchema = {
     .hero {
       min-height: 12.5rem;
       padding: 2.25rem 1.25rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1rem;
       border-radius: 18px;
     }
 
