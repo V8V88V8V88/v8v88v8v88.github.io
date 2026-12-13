@@ -4,6 +4,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { iconSvg } from '../data/icons';
 import { hostOf, projectDialogData } from '../data/projectDialog';
+import { accentOf, accentVars } from '../data/accent';
 
 interface Props {
   name: string;
@@ -42,13 +43,15 @@ function getCoverImage(src: string): string {
 
 const cover = image ? getCoverImage(image) : null;
 const full = image ? await sharp(path.join(process.cwd(), 'public', image)).metadata() : null;
+const accentTint = cover ? await accentOf(cover) : null;
 ---
 <div
   class="pcard"
   {...projectDialogData({ name, description, url, homepage, language, stars, category, image, width: full?.width, height: full?.height })}
   {...rest}
 >
-  <div class:list={['pcard-link', cover && 'has-cover']} style={cover ? `--pcard-img: url('${cover}')` : undefined}>
+  <div class:list={['pcard-link', cover && 'has-cover']} style={cover ? [`--pcard-img: url('${cover}')`, accentVars(accentTint)].filter(Boolean).join('; ') : undefined}>
+    {cover && accentTint && <span class="pcard-glow" aria-hidden="true" />}
     {cover ? (
       <img src={cover} alt={`${name} project cover`} loading="lazy" class="pcard-thumb" />
     ) : (
@@ -156,13 +159,40 @@ const full = image ? await sharp(path.join(process.cwd(), 'public', image)).meta
     inset: -40px;
     z-index: -1;
     background: var(--pcard-img) center / cover no-repeat;
-    filter: blur(40px) saturate(130%) brightness(0.32);
+    filter: blur(40px) saturate(190%) brightness(0.28);
     pointer-events: none;
   }
 
   :global(html.light-mode) .pcard-link.has-cover::before {
-    filter: blur(48px) saturate(160%) brightness(1.7);
-    opacity: 0.35;
+    filter: blur(40px) saturate(220%);
+    mix-blend-mode: color;
+    opacity: 0.7;
+  }
+
+  :global(html.light-mode) .has-cover .pcard-thumb {
+    -webkit-mask-image: none;
+    mask-image: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  :global(html.light-mode) .has-cover .pcard-body {
+    margin-top: 0;
+    padding-top: 0.9rem;
+  }
+
+  .pcard-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: -1;
+    aspect-ratio: var(--glow-ratio, 8 / 7);
+    background: radial-gradient(60% 30% at var(--glow-x, 50%) var(--glow-y, 71.4%), color-mix(in srgb, var(--accent-tint) 20%, transparent), transparent);
+    pointer-events: none;
+  }
+
+  :global(html.light-mode) .pcard-glow {
+    background: radial-gradient(60% 30% at var(--glow-x, 50%) var(--glow-y, 71.4%), color-mix(in srgb, var(--accent-tint) 16%, transparent), transparent);
   }
 
   .pcard-thumb {
@@ -187,7 +217,7 @@ const full = image ? await sharp(path.join(process.cwd(), 'public', image)).meta
   }
 
   :global(html.light-mode) .pcard-thumb-placeholder {
-    background: #f1f1f3;
+    background: color-mix(in srgb, #000 3.5%, #f9f8f7);
   }
 
   .pcard-thumb-placeholder :global(svg) {
@@ -203,10 +233,6 @@ const full = image ? await sharp(path.join(process.cwd(), 'public', image)).meta
   .has-cover .pcard-body {
     margin-top: -1.25rem;
     padding-top: 1.25rem;
-  }
-
-  :global(html.light-mode) .has-cover .pcard-body {
-    background: linear-gradient(to bottom, rgba(246, 246, 246, 0) 0, rgba(246, 246, 246, 0.82) 2.75rem, rgba(246, 246, 246, 0.92) 100%);
   }
 
   .pcard-meta {

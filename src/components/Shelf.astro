@@ -46,7 +46,12 @@ const { label, itemWidth } = Astro.props;
 
 <style>
   .shelf {
+    --shelf-fade: 48px;
     position: relative;
+  }
+
+  :global(html.light-mode) .shelf {
+    --shelf-fade: 14px;
   }
 
   .shelf-track {
@@ -58,8 +63,8 @@ const { label, itemWidth } = Astro.props;
     scrollbar-width: none;
     padding: 0.5rem 0 1.5rem;
     margin: -0.5rem 0 -1.5rem;
-    --fade-l: 48px;
-    --fade-r: 48px;
+    --fade-l: var(--shelf-fade);
+    --fade-r: var(--shelf-fade);
     mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
     -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
   }

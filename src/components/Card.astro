@@ -1,4 +1,6 @@
 ---
+import { accentOf, accentVars } from '../data/accent';
+
 interface Props {
   href?: string;
   image?: string | null;
@@ -30,15 +32,17 @@ const {
   style: extraStyle,
   ...rest
 } = Astro.props;
+const accentTint = image ? await accentOf(image) : null;
 const Root = href ? 'a' : 'article';
 const Title = titleTag;
 ---
 <Root
   class:list={['card', imageHasTitle && 'cover-has-title', accent === 'green' && 'accent-green', extraClass]}
   href={href}
-  style={[image && `--card-img: url('${image}')`, extraStyle].filter(Boolean).join('; ') || undefined}
+  style={[image && `--card-img: url('${image}')`, accentVars(accentTint), extraStyle].filter(Boolean).join('; ') || undefined}
   {...rest}
 >
+  {image && accentTint && <span class="card-glow" aria-hidden="true" />}
   {image
     ? <div class="card-image" aria-hidden="true"></div>
     : <div class="card-image is-icon" aria-hidden="true"><slot name="media" /></div>}
@@ -111,7 +115,7 @@ const Title = titleTag;
   inset: -40px;
   z-index: -2;
   background: var(--card-img) center / cover no-repeat;
-  filter: blur(40px) saturate(130%) brightness(0.32);
+  filter: blur(40px) saturate(190%) brightness(0.28);
 }
 
 .card:hover {
@@ -123,6 +127,21 @@ const Title = titleTag;
 .card:focus-visible {
   outline: 2px solid var(--card-accent);
   outline-offset: 3px;
+}
+
+.card-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  aspect-ratio: var(--glow-ratio, 8 / 7);
+  background: radial-gradient(60% 30% at var(--glow-x, 50%) var(--glow-y, 71.4%), color-mix(in srgb, var(--accent-tint) 20%, transparent), transparent);
+  pointer-events: none;
+}
+
+:global(html.light-mode) .card-glow {
+  background: radial-gradient(60% 30% at var(--glow-x, 50%) var(--glow-y, 71.4%), color-mix(in srgb, var(--accent-tint) 16%, transparent), transparent);
 }
 
 .card-image {
@@ -298,11 +317,20 @@ const Title = titleTag;
   background: #f5f4f1;
 }
 :global(html.light-mode) .card::before {
-  filter: blur(48px) saturate(160%) brightness(1.7);
-  opacity: 0.35;
+  filter: blur(40px) saturate(220%);
+  mix-blend-mode: color;
+  opacity: 0.7;
 }
-:global(html.light-mode) .card-content {
-  background: linear-gradient(to bottom, rgba(245, 244, 241, 0) 0, rgba(245, 244, 241, 0.82) 2.75rem, rgba(245, 244, 241, 0.92) 100%);
+:global(html.light-mode) .card-image:not(.is-icon),
+:global(html.light-mode) .card.cover-has-title .card-image {
+  -webkit-mask-image: none;
+  mask-image: none;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+:global(html.light-mode) .card:has(.card-image:not(.is-icon)) .card-content,
+:global(html.light-mode) .card.cover-has-title .card-content {
+  margin-top: 0;
+  padding-top: 0.85rem;
 }
 :global(html.light-mode) .card-meta { color: rgba(0, 0, 0, 0.5); }
 :global(html.light-mode) .card-title {
@@ -362,6 +390,11 @@ const Title = titleTag;
     aspect-ratio: 2.4 / 1;
   }
 
+  .card {
+    --glow-ratio: 3 / 2;
+    --glow-y: 62.5%;
+  }
+
   /* Both layers are pseudo-elements so the sharp image is guaranteed to paint
      above the blurred fill. */
   .card.cover-has-title .card-image {
@@ -401,6 +434,11 @@ const Title = titleTag;
   .card-image,
   .card.cover-has-title .card-image {
     aspect-ratio: 2.6 / 1;
+  }
+
+  .card {
+    --glow-ratio: 1.576 / 1;
+    --glow-y: 60.6%;
   }
 
   .card-content,
