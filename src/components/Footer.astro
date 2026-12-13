@@ -14,7 +14,7 @@ const current = (path: string) => {
   <div class="footer-glass">
     <div class="footer-main">
       <div class="footer-brand">
-        <a href="/" class="footer-logo">V8V88V8V88</a>
+        <span class="footer-logo" data-text="V8V88V8V88" title="click here">V8V88V8V88</span>
         <p class="footer-tagline">systems&nbsp;dev × linux × foss × design</p>
       </div>
       <nav class="footer-nav">
@@ -66,3 +66,280 @@ const current = (path: string) => {
     ></script>
   </div>
 </footer>
+
+<script>
+  const logo = document.querySelector<HTMLElement>('.footer-logo');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const NAME = 'V8V88V8V88';
+  const channels = [
+    { cls: 'ch-italic', text: NAME, hold: 650 },
+    { cls: 'ch-mono', text: 'V8', hold: 550 },
+    { cls: 'ch-serif', text: 'Vaibhav', hold: 800 },
+    { cls: 'ch-flower', text: '🌸', hold: 700 },
+    { cls: '', text: NAME, hold: 0 },
+  ];
+  const CH_CLASSES = [...new Set(channels.map((c) => c.cls).filter(Boolean))];
+
+  let ctx: AudioContext | null = null;
+  let noise: AudioBuffer | null = null;
+  let master: GainNode | null = null;
+  let playing = false;
+  let timers: number[] = [];
+
+  const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+  function ensureAudio() {
+    if (!ctx) {
+      const AC = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AC) return Promise.resolve();
+      ctx = new AC();
+      noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const data = noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') return ctx.resume().catch(() => {});
+    return Promise.resolve();
+  }
+
+  function bus() {
+    if (!ctx || !noise || ctx.state !== 'running' || !playing) return null;
+    if (!master) {
+      master = ctx.createGain();
+      master.gain.value = 0.9;
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.ratio.value = 5;
+      master.connect(comp).connect(ctx.destination);
+    }
+    return master;
+  }
+
+  function closeBus() {
+    if (!ctx || !master) return;
+    const b = master;
+    master = null;
+    b.gain.setTargetAtTime(0, ctx.currentTime, 0.012);
+    setTimeout(() => b.disconnect(), 150);
+  }
+
+  function tone(type: OscillatorType, f0: number, f1: number, at: number, dur: number, vol: number) {
+    const out = bus();
+    if (!ctx || !out) return;
+    const t = ctx.currentTime + at;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0, ctx.currentTime);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+
+  function pop(at: number) {
+    const out = bus();
+    if (!ctx || !out || !noise) return;
+    const t = ctx.currentTime + at;
+    const src = ctx.createBufferSource();
+    const f = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    src.buffer = noise;
+    f.type = 'highpass';
+    f.frequency.value = 5000;
+    g.gain.setValueAtTime(0.45, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+    src.connect(f).connect(g).connect(out);
+    src.start(t, Math.random());
+    src.stop(t + 0.03);
+    tone('sine', 1600, 160, at, 0.06, 0.14);
+  }
+
+  type Frame = { t: number; d: number; slice: boolean };
+
+  function burstSound(frames: Frame[], total: number) {
+    const out = bus();
+    if (!ctx || !out || !noise) return;
+    const t0 = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    const hp = ctx.createBiquadFilter();
+    const bp = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    src.buffer = noise;
+    src.loop = true;
+    hp.type = 'highpass';
+    hp.frequency.value = 200;
+    bp.type = 'bandpass';
+    bp.Q.value = 0.35;
+    const low = ctx.createBufferSource();
+    const lp = ctx.createBiquadFilter();
+    const lg = ctx.createGain();
+    low.buffer = noise;
+    low.loop = true;
+    lp.type = 'lowpass';
+    lp.frequency.value = 500;
+    lg.gain.setValueAtTime(0, t0);
+    const hum = ctx.createOscillator();
+    const hum2 = ctx.createOscillator();
+    const hg = ctx.createGain();
+    hum.type = 'sine';
+    hum.frequency.value = 55;
+    hum2.type = 'triangle';
+    hum2.frequency.value = 110;
+    hg.gain.setValueAtTime(0, t0);
+    hg.gain.linearRampToValueAtTime(0.03, t0 + 0.03);
+    hg.gain.setValueAtTime(0.03, t0 + total / 1000 - 0.04);
+    hg.gain.linearRampToValueAtTime(0, t0 + total / 1000);
+    hum.connect(hg);
+    hum2.connect(hg);
+    hg.connect(out);
+    hum.start(t0);
+    hum2.start(t0);
+    hum.stop(t0 + total / 1000 + 0.02);
+    hum2.stop(t0 + total / 1000 + 0.02);
+    g.gain.setValueAtTime(0, t0);
+    frames.forEach((f) => {
+      const t = t0 + f.t / 1000;
+      g.gain.setValueAtTime(rand(0.2, 0.36), t);
+      lg.gain.setValueAtTime(rand(0.06, 0.14), t);
+      bp.frequency.setValueAtTime(rand(900, 5000), t);
+      if (Math.random() < 0.25) g.gain.setValueAtTime(0.02, t + (f.d / 1000) * 0.6);
+      if (f.slice) tone('square', 60, 60, f.t / 1000, f.d / 1000, 0.05);
+    });
+    g.gain.setValueAtTime(0.25, t0 + total / 1000 - 0.02);
+    g.gain.linearRampToValueAtTime(0, t0 + total / 1000);
+    lg.gain.setValueAtTime(0.08, t0 + total / 1000 - 0.02);
+    lg.gain.linearRampToValueAtTime(0, t0 + total / 1000);
+    low.connect(lp).connect(lg).connect(out);
+    low.start(t0, Math.random());
+    low.stop(t0 + total / 1000 + 0.02);
+    src.connect(hp).connect(bp).connect(g).connect(out);
+    src.start(t0, Math.random());
+    src.stop(t0 + total / 1000 + 0.02);
+  }
+
+  function twitch(slice: boolean) {
+    if (!logo) return;
+    const s = logo.style;
+    s.setProperty('--dx', `${rand(-6, 6).toFixed(1)}px`);
+    const roll = Math.random() < 0.18;
+    s.setProperty('--dy', `${(roll ? rand(-6, 6) : rand(-1.5, 1.5)).toFixed(1)}px`);
+    s.setProperty('--sk', `${rand(-16, 16).toFixed(1)}deg`);
+    s.setProperty('--rgb-a', `${rand(-5, -1).toFixed(1)}px`);
+    s.setProperty('--rgb-b', `${rand(1, 5).toFixed(1)}px`);
+    const ay = rand(-2.5, 2.5);
+    s.setProperty('--rgb-ay', `${ay.toFixed(1)}px`);
+    s.setProperty('--rgb-by', `${(-ay + rand(-0.8, 0.8)).toFixed(1)}px`);
+    s.setProperty('--slice-op', slice ? '1' : '0');
+    if (slice) {
+      const top = rand(0, 75);
+      s.setProperty('--cut-top', `${top.toFixed(0)}%`);
+      s.setProperty('--cut-bot', `${Math.max(0, 100 - top - rand(8, 28)).toFixed(0)}%`);
+      s.setProperty('--dx2', `${rand(-18, 18).toFixed(0)}px`);
+    }
+  }
+
+  function calm() {
+    if (!logo) return;
+    logo.classList.remove('is-burst', 'fx-flash');
+    ['--dx', '--dy', '--sk'].forEach((p) => logo.style.removeProperty(p));
+  }
+
+  function setChannel(c: (typeof channels)[number]) {
+    if (!logo) return;
+    logo.classList.remove(...CH_CLASSES);
+    if (c.cls) logo.classList.add(c.cls);
+    logo.dataset.text = c.text;
+  }
+
+  function at(ms: number, fn: () => void) {
+    timers.push(window.setTimeout(() => playing && fn(), ms));
+  }
+
+  function frames(total: number): Frame[] {
+    const out: Frame[] = [];
+    let t = 0;
+    while (t < total - 20) {
+      const d = Math.min(rand(35, 60), total - t);
+      out.push({ t, d, slice: Math.random() < 0.6 });
+      t += d;
+    }
+    return out;
+  }
+
+  function burst(start: number, total: number, onSwap?: () => void) {
+    const fs = frames(total);
+    const swap = Math.floor(fs.length * 0.65);
+    at(start, () => {
+      logo?.classList.add('is-burst');
+      burstSound(fs, total);
+      if (onSwap) pop((fs[swap]?.t ?? 0) / 1000);
+    });
+    fs.forEach((f, i) => {
+      at(start + f.t, () => {
+        twitch(f.slice);
+        if (onSwap && i === swap) {
+          onSwap();
+          logo?.classList.add('fx-flash');
+        } else if (onSwap && i === swap + 1) {
+          logo?.classList.remove('fx-flash');
+        }
+      });
+    });
+    at(start + total, calm);
+  }
+
+  function run() {
+    let t = 0;
+    channels.forEach((ch, i) => {
+      const len = rand(560, 680);
+      burst(t, len, () => setChannel(ch));
+      t += len;
+      at(t, () => {
+        tone('sine', 100, 40, 0, 0.15, 0.22);
+        tone('triangle', 220, 80, 0, 0.05, 0.05);
+      });
+      if (ch.hold > 450 && Math.random() < 0.75) {
+        burst(t + rand(180, ch.hold - 200), rand(90, 140));
+      }
+      t += ch.hold;
+      if (i === channels.length - 1) at(t + 220, stop);
+    });
+  }
+
+  async function start() {
+    if (!logo || playing || reduced.matches) return;
+    playing = true;
+    await ensureAudio();
+    if (!playing) return;
+    logo.classList.add('is-tuning');
+    run();
+  }
+
+  function stop() {
+    if (!logo) return;
+    playing = false;
+    timers.forEach(clearTimeout);
+    timers = [];
+    closeBus();
+    calm();
+    logo.classList.remove('is-tuning', ...CH_CLASSES);
+    logo.dataset.text = NAME;
+  }
+
+  if (logo) {
+    logo.addEventListener('click', () => {
+      if (playing) stop();
+      else start();
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (playing && !logo.contains(e.target as Node)) stop();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+    });
+  }
+</script>

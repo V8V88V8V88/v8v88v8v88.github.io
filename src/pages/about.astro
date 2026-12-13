@@ -34,7 +34,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="bento-grid">
       <div class="bento-item bento-hero clickable" id="hero-card" title="Click to read more">
         <h1 class="hero-title">Hi, I'm <span class="name">Vaibhav</span></h1>
-        <p class="hero-subtitle" id="hero-subtitle">Building, breaking, but always learning.</p>
+        <p class="hero-subtitle" id="hero-subtitle">systems&nbsp;dev × linux × foss × design</p>
         <div class="hero-expanded" id="hero-expanded">
           <p>I'm Vaibhav Pratap Singh, usually known as V8 online. I've always liked asking questions and figuring things out.</p>
           <p>I studied computer science with a minor in AI & ML, but a lot of what I know came from learning on my own. I'd try things on my computer, break something, and work out how to fix it. Over time, that got me into Linux, open source, and systems programming.</p>
@@ -605,7 +605,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 .hero-title { font-family: var(--font-serif); font-size: clamp(2.35rem, 1.2rem + 2.9vw, 4.4rem); font-weight: 400; color: #fff; line-height: 1.15; margin-bottom: 0.42rem; }
 .hero-title .name { font-style: italic; color: rgba(255, 255, 255, 0.5); transition: color 0.3s ease; }
 .bento-hero:hover .hero-title .name { color: #1DB954 !important; }
-.hero-subtitle { font-family: var(--font-serif); font-size: clamp(1.1rem, 0.85rem + 0.55vw, 1.45rem); color: rgba(255, 255, 255, 0.55); max-width: 32ch; }
+.hero-subtitle { font-family: var(--font-sans); font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.15rem); letter-spacing: 0.01em; color: rgba(255, 255, 255, 0.62); }
 .bento-item.bento-ascii { min-width: 0; container-type: inline-size; }
 .bento-ascii { grid-column: span 4; display: flex; align-items: center; justify-content: center; min-height: 232px; font-family: var(--font-mono); font-size: clamp(0.44rem, 0.62vw + 0.33rem, 0.59rem); line-height: 1.15; color: #1DB954; white-space: pre; text-align: center; }
 .bento-ascii pre { font-size: min(1em, 8cqw); margin: 0; width: fit-content; max-width: 100%; min-width: 0; margin-inline: auto; box-sizing: border-box; }
@@ -712,7 +712,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 :global(html.light-mode) .hero-title { color: #1d1d1f; }
 :global(html.light-mode) .hero-title .name { color: rgba(0, 0, 0, 0.4); transition: color 0.3s ease; }
 :global(html.light-mode) .bento-hero:hover .hero-title .name { color: #0f4d1f !important; }
-:global(html.light-mode) .hero-subtitle { color: rgba(0, 0, 0, 0.5); }
+:global(html.light-mode) .hero-subtitle { color: rgba(0, 0, 0, 0.6); }
 :global(html.light-mode) .bento-ascii { color: #0f4d1f; }
 :global(html.light-mode) .philosophy-text { color: rgba(0, 0, 0, 0.7); }
 :global(html.light-mode) .philosophy-text .accent { color: #0f4d1f; }

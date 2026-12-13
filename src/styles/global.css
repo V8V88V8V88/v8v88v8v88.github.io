@@ -701,18 +701,131 @@ html.light-mode .webring-hub:hover {
 }
 
 .footer-logo {
+    --logo-static: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2.4 0 0 0 -0.7 2.4 0 0 0 -0.7 2.4 0 0 0 -0.7 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    position: relative;
     font-size: var(--fs-xl);
     font-weight: 700;
     color: #fff;
     text-decoration: none;
     letter-spacing: -0.02em;
-    display: block;
+    display: inline-block;
     margin-bottom: 0.5rem;
-    transition: opacity 0.25s ease;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.2s ease;
 }
 
-.footer-logo:hover {
-    opacity: 0.8;
+.footer-logo::before,
+.footer-logo::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    text-align: inherit;
+    white-space: nowrap;
+    color: var(--logo-solid, #fff);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.footer-logo::after {
+    background-image: var(--logo-static);
+    background-size: 160px 160px;
+    background-position: var(--bp, 0 0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    transform: translate(var(--dx, 0), var(--dy, 0)) skewX(var(--sk, 0deg));
+}
+
+.footer-logo.is-tuning,
+html.light-mode .footer-logo.is-tuning {
+    color: transparent;
+}
+
+.footer-logo.is-tuning::after {
+    opacity: 1;
+}
+
+.footer-logo.is-burst::after {
+    color: transparent;
+    animation: footer-logo-static 0.1s steps(1, end) infinite;
+}
+
+.footer-logo.is-burst::before {
+    opacity: var(--slice-op, 1);
+    clip-path: inset(var(--cut-top, 30%) 0 var(--cut-bot, 40%) 0);
+    transform: translateX(var(--dx2, 10px));
+    text-shadow: var(--rgb-a, -3px) var(--rgb-ay, -1px) rgba(29, 185, 84, 0.6), var(--rgb-b, 3px) var(--rgb-by, 1px) rgba(40, 210, 255, 0.3);
+}
+
+@keyframes footer-logo-static {
+    0% { background-position: 0 0; }
+    25% { background-position: -47px 83px; }
+    50% { background-position: 91px -29px; }
+    75% { background-position: -118px -66px; }
+}
+
+.footer-logo.fx-flash::after {
+    color: #fff;
+    text-shadow: 0 0 14px rgba(255, 255, 255, 0.9), 0 0 2px #fff;
+    transform: translate(var(--dx, 0), 0) scaleY(1.06);
+}
+
+html.light-mode .footer-logo.fx-flash::after {
+    color: #000;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.35);
+}
+
+.footer-logo.ch-italic::before,
+.footer-logo.ch-italic::after {
+    font-style: italic;
+}
+
+.footer-logo.ch-mono::before,
+.footer-logo.ch-mono::after {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+}
+
+.footer-logo.ch-flower::before,
+.footer-logo.ch-flower::after {
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1;
+    top: -0.05em;
+    filter:
+        drop-shadow(2px 0 0 #fff)
+        drop-shadow(-2px 0 0 #fff)
+        drop-shadow(0 2px 0 #fff)
+        drop-shadow(0 -2px 0 #fff)
+        drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+}
+
+.footer-logo.ch-flower::after {
+    transform: translate(var(--dx, 0), var(--dy, 0)) skewX(var(--sk, 0deg)) rotate(-12deg);
+}
+
+.footer-logo.is-burst.ch-flower::before {
+    transform: translateX(var(--dx2, 10px)) rotate(-12deg);
+}
+
+.footer-logo.ch-serif::before,
+.footer-logo.ch-serif::after {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+html.light-mode .footer-logo {
+    --logo-solid: #000;
+    --logo-static: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='-2.4 0 0 0 1.5 -2.4 0 0 0 1.5 -2.4 0 0 0 1.5 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 html.light-mode .footer-logo {
@@ -1350,7 +1463,7 @@ html.light-mode .projects {
 }
 
 .projects h2 {
-    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-size: clamp(1.3rem, 1.1rem + 0.5vw, 1.5rem);
     font-weight: 600;
     margin-bottom: 1.5rem;
     padding-left: 0.25rem;
@@ -1430,7 +1543,7 @@ html.light-mode .posts {
 }
 
 .posts h2 {
-    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-size: clamp(1.3rem, 1.1rem + 0.5vw, 1.5rem);
     margin-bottom: 1.5rem;
     padding-left: 0.25rem;
 }
@@ -1539,7 +1652,7 @@ html.light-mode .intro-text p {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
+    width: auto;
     height: 22px;
     position: relative;
     user-select: none;
@@ -1565,7 +1678,7 @@ html.theme-preload .mode-switch {
     --saturation: 160%;
 
     position: relative;
-    width: 44px;
+    width: 36px;
     height: 19px;
     border-radius: 99em;
     overflow: hidden;
@@ -1626,7 +1739,7 @@ html.light-mode .liquid-toggle {
 
 /* The Authentic macOS Elongated ("Lamba Sa") Liquid Glass Pill Knob */
 .liquid-toggle .glass-knob {
-    width: 23px;
+    width: 19px;
     height: 15px;
     border-radius: 99em;
     position: absolute;
@@ -1670,7 +1783,7 @@ html.light-mode .liquid-toggle .glass-knob {
 
 /* Dark Mode: aria-checked="true" -> Knob on the Right */
 .liquid-toggle[aria-checked="true"] .glass-knob {
-    transform: translateX(17px);
+    transform: translateX(13px);
 }
 
 /* Light Mode: aria-checked="false" -> Knob on the Left */
@@ -1680,7 +1793,7 @@ html.light-mode .liquid-toggle .glass-knob {
 
 /* EXPAND & STRETCH HORIZONTALLY AND VERTICALLY ON ACTIVE (PRESS & HOLD) */
 .liquid-toggle[aria-checked="false"]:active .glass-knob {
-    width: 30px;
+    width: 24px;
     height: 17px;
     top: 1px;
     transform: translateX(0);
@@ -1701,10 +1814,10 @@ html.light-mode .liquid-toggle .glass-knob {
 }
 
 .liquid-toggle[aria-checked="true"]:active .glass-knob {
-    width: 30px;
+    width: 24px;
     height: 17px;
     top: 1px;
-    transform: translateX(10px);
+    transform: translateX(8px);
     transition: 
       transform 0.28s cubic-bezier(0.25, 1, 0.5, 1),
       width 0.14s cubic-bezier(0.1, 1, 0.2, 1),
@@ -2174,7 +2287,7 @@ html.light-mode .contact h2 {
     header {
         --desktop-nav-space: 1.75rem;
         padding: 0.28rem var(--desktop-nav-space);
-        transform: translateX(-50%) scale(1.02);
+        transform: translateX(-50%) scale(0.96);
         transform-origin: top center;
     }
 
