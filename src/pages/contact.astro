@@ -471,9 +471,14 @@ I'm always open to collaborate on cool projects.`;
   }
 
   .terminal-window {
+    --tw-width: min(860px, max(min(320px, 100vw - 16px), 100vw - 32px));
+    --tw-height: min(440px, max(180px, max(220px, 100dvh - 90px) - 64px));
     container-type: inline-size;
-    width: 100%;
-    height: min(440px, calc(100dvh - 156px));
+    position: fixed;
+    width: var(--tw-width);
+    height: var(--tw-height);
+    left: round(nearest, (100vw - var(--tw-width)) / 2, 1px);
+    top: round(nearest, 64px + max(0px, (max(220px, 100dvh - 90px) - 64px - var(--tw-height)) / 2), 1px);
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -483,7 +488,6 @@ I'm always open to collaborate on cool projects.`;
       rgba(8, 8, 8, 0.55);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 16px;
-    position: relative;
     overflow: hidden;
     backdrop-filter: blur(28px);
     -webkit-backdrop-filter: blur(28px);
@@ -516,6 +520,12 @@ I'm always open to collaborate on cool projects.`;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
+  }
+
+  @media (max-width: 768px), (pointer: coarse) {
+    .terminal-window {
+      --tw-height: min(380px, max(180px, max(220px, 100dvh - 90px) - 64px));
+    }
   }
 
   .terminal-window.is-dragging {
