@@ -264,13 +264,112 @@ const {
       } catch (_) {}
     }
 
+    var reduceMotionMql = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+    var revealEase = (function () {
+      function at(a, b, t) {
+        return ((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t * t + 3 * a * t;
+      }
+      return function (x) {
+        var lo = 0;
+        var hi = 1;
+        var t = x;
+        for (var i = 0; i < 20; i++) {
+          if (at(0.4, 0.2, t) < x) lo = t; else hi = t;
+          t = (lo + hi) / 2;
+        }
+        return at(0, 1, t);
+      };
+    })();
+
+    function liquidReveal(lens, x, y, radius) {
+      var root = document.documentElement;
+      var end = radius + 80;
+      var shape = [
+        [0, 0, 0],
+        [0.35, 0.42 * radius, 0.36 * radius],
+        [0.6, 0.8 * radius, 0.86 * radius],
+        [0.82, 1.03 * radius, 0.98 * radius],
+        [1, end, end]
+      ];
+      var steps = 24;
+      var clip = [];
+      var zoom = [];
+      var rim = [];
+      for (var i = 0; i <= steps; i++) {
+        var t = i / steps;
+        var p = revealEase(t);
+        var k = 1;
+        while (k < shape.length - 1 && shape[k][0] < p) k++;
+        var a = shape[k - 1];
+        var b = shape[k];
+        var f = (p - a[0]) / (b[0] - a[0]);
+        var rx = a[1] + (b[1] - a[1]) * f;
+        var ry = a[2] + (b[2] - a[2]) * f;
+        var s = 1.025 - 0.025 * p;
+        clip.push({ offset: t, clipPath: 'ellipse(' + (rx / s) + 'px ' + (ry / s) + 'px at ' + x + 'px ' + y + 'px)' });
+        zoom.push({ offset: t, transform: 'scale(' + s + ')' });
+        rim.push({ offset: t, transform: 'scale(' + (rx / 494) + ', ' + (ry / 494) + ')' });
+      }
+      var timing = { duration: 820, fill: 'both' };
+      root.animate(clip, Object.assign({ pseudoElement: '::view-transition-new(root)' }, timing));
+      root.animate(zoom, Object.assign({ pseudoElement: '::view-transition-new(root)' }, timing));
+      if (lens) lens.firstChild.animate(rim, timing);
+    }
+
+    function switchTheme(theme, origin) {
+      playThemeClick(theme);
+      var root = document.documentElement;
+      if (!document.startViewTransition || (reduceMotionMql && reduceMotionMql.matches) || document.visibilityState !== 'visible') {
+        setTheme(theme);
+        return;
+      }
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var x = vw / 2;
+      var y = 0;
+      var r = origin && origin.getBoundingClientRect ? origin.getBoundingClientRect() : null;
+      if (r && r.width && r.height) {
+        x = r.left + r.width / 2;
+        y = r.top + r.height / 2;
+      }
+      var radius = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y));
+      root.style.setProperty('--lens-x', x + 'px');
+      root.style.setProperty('--lens-y', y + 'px');
+      root.classList.add('theme-vt');
+      var lens = null;
+      var vt;
+      try {
+        vt = document.startViewTransition(function () {
+          setTheme(theme);
+          lens = document.createElement('div');
+          lens.className = 'theme-lens';
+          lens.setAttribute('aria-hidden', 'true');
+          lens.appendChild(document.createElement('div')).className = 'theme-lens-ring';
+          document.body.appendChild(lens);
+        });
+      } catch (_) {
+        root.classList.remove('theme-vt');
+        setTheme(theme);
+        return;
+      }
+      vt.ready.then(function () {
+        liquidReveal(lens, x, y, radius);
+      }).catch(function () {});
+      vt.finished.finally(function () {
+        root.classList.remove('theme-vt');
+        root.style.removeProperty('--lens-x');
+        root.style.removeProperty('--lens-y');
+        if (lens) lens.remove();
+      });
+    }
+
     if (navbarSwitch) {
       navbarSwitch.addEventListener('change', function () {
         var newTheme = this.checked ? 'dark' : 'light';
         var currentTheme = document.documentElement.classList.contains('light-mode') ? 'light' : 'dark';
         if (newTheme !== currentTheme) {
-          setTheme(newTheme);
-          playThemeClick(newTheme);
+          switchTheme(newTheme, liquidBtn);
         }
       });
     }
@@ -279,8 +378,7 @@ const {
       liquidBtn.addEventListener('click', function () {
         var currentTheme = document.documentElement.classList.contains('light-mode') ? 'light' : 'dark';
         var newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        setTheme(newTheme);
-        playThemeClick(newTheme);
+        switchTheme(newTheme, liquidBtn);
       });
     }
 
@@ -430,8 +528,12 @@ const {
       // is exactly what a fast scroll can't spare.
       var running = false;
 
+      function inThemeSwitch() {
+        return document.documentElement.classList.contains('theme-vt');
+      }
+
       function start() {
-        if (running || isScrolling || isLight()) return;
+        if (running || isScrolling || isLight() || inThemeSwitch()) return;
         running = true;
         lastDraw = 0;
         requestAnimationFrame(step);
@@ -496,7 +598,7 @@ const {
       var lastDraw = 0;
 
       function step(now) {
-        if (isLight() || isScrolling) {
+        if (isLight() || isScrolling || inThemeSwitch()) {
           running = false;
           return;
         }

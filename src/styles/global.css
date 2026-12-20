@@ -102,6 +102,91 @@ html {
     }
 }
 
+html.theme-vt header {
+    view-transition-name: none;
+}
+
+html.theme-vt,
+html.theme-vt *:not(.liquid-toggle, .liquid-toggle *),
+html.theme-vt *:not(.liquid-toggle, .liquid-toggle *)::before,
+html.theme-vt *:not(.liquid-toggle, .liquid-toggle *)::after {
+    transition: none !important;
+}
+
+html.theme-vt::view-transition-group(root) {
+    animation: none;
+}
+
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+html.theme-vt::view-transition-old(root) {
+    z-index: 0;
+}
+
+html.theme-vt::view-transition-new(root) {
+    z-index: 1;
+}
+
+html.theme-vt::view-transition-new(root) {
+    transform-origin: var(--lens-x) var(--lens-y);
+}
+
+.theme-lens {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+    view-transition-name: theme-lens;
+}
+
+.theme-lens-ring {
+    position: absolute;
+    left: calc(var(--lens-x) - 512px);
+    top: calc(var(--lens-y) - 512px);
+    width: 1024px;
+    height: 1024px;
+    border-radius: 50%;
+    will-change: transform;
+    background:
+        radial-gradient(closest-side,
+            transparent 93.4%,
+            rgba(255, 255, 255, 0.95) 95.6%,
+            rgba(255, 255, 255, 0.4) 96.3%,
+            rgba(0, 0, 0, 0.16) 96.6%,
+            transparent 97.2%),
+        radial-gradient(closest-side,
+            transparent 90.5%,
+            rgba(255, 90, 170, 0.16) 92%,
+            rgba(90, 200, 255, 0.24) 93.8%,
+            transparent 95%),
+        radial-gradient(closest-side,
+            transparent 74%,
+            rgba(255, 255, 255, 0.05) 86%,
+            rgba(255, 255, 255, 0.16) 93%,
+            transparent 95.8%),
+        radial-gradient(closest-side,
+            transparent 96.4%,
+            rgba(0, 0, 0, 0.18) 96.8%,
+            rgba(0, 0, 0, 0.06) 98.4%,
+            transparent);
+    -webkit-mask-image: conic-gradient(from -45deg, #000, rgba(0, 0, 0, 0.4) 25%, rgba(0, 0, 0, 0.75) 50%, rgba(0, 0, 0, 0.4) 75%, #000);
+    mask-image: conic-gradient(from -45deg, #000, rgba(0, 0, 0, 0.4) 25%, rgba(0, 0, 0, 0.75) 50%, rgba(0, 0, 0, 0.4) 75%, #000);
+}
+
+html.theme-vt::view-transition-group(theme-lens),
+html.theme-vt::view-transition-new(theme-lens) {
+    animation: none;
+}
+
+html.theme-vt::view-transition-group(theme-lens) {
+    z-index: 2;
+}
+
 /* Page lock while a modal is open (set from the guestbook script). */
 html.scroll-locked {
     overflow: hidden;
@@ -615,15 +700,6 @@ html.light-mode .footer-glass {
     }
 }
 
-/* Light mode footer text colors */
-html.light-mode .footer-logo {
-    color: #1d1d1f;
-}
-
-html.light-mode .footer-tagline {
-    color: rgba(0, 0, 0, 0.68);
-}
-
 html.light-mode .footer-nav-links a {
     color: rgba(0, 0, 0, 0.6);
 }
@@ -826,9 +902,6 @@ html.light-mode .footer-logo.fx-flash::after {
 html.light-mode .footer-logo {
     --logo-solid: #000;
     --logo-static: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='-2.4 0 0 0 1.5 -2.4 0 0 0 1.5 -2.4 0 0 0 1.5 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-html.light-mode .footer-logo {
     color: #000;
 }
 
@@ -889,12 +962,8 @@ html.light-mode .footer-tagline {
     transition: color 0.2s ease;
     line-height: 1.4;
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.footer-nav-links a {
     flex-direction: column;
+    align-items: center;
     gap: 0;
 }
 
@@ -1662,8 +1731,7 @@ html.light-mode .intro-text p {
 
 /* Preload state prevents flash of animation on first load */
 html.theme-preload .liquid-toggle,
-html.theme-preload .liquid-toggle *,
-html.theme-preload .mode-switch {
+html.theme-preload .liquid-toggle * {
     transition: none !important;
     animation: none !important;
 }
@@ -1860,18 +1928,6 @@ html.light-mode .liquid-toggle[aria-checked="true"]:active .glass-knob {
     border-width: 0;
 }
 
-/* Backward compatibility for mode-switch */
-.mode-switch {
-    appearance: none;
-    width: 2.35rem;
-    height: 1.22rem;
-    background: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 1rem;
-    position: relative;
-    cursor: pointer;
-    outline: none;
-}
 /* Menu Toggle for Mobile */
 .menu-toggle {
     display: none;
@@ -1917,28 +1973,6 @@ html.light-mode .menu-toggle span {
 html.light-mode .contact {
     background: rgba(0, 0, 0, 0.02);
     border-color: rgba(0, 0, 0, 0.06);
-}
-
-.contact h2 {
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    font-weight: 600;
-    text-align: left;
-    margin-bottom: 2rem;
-    color: #fff;
-    padding-left: 0.25rem;
-    letter-spacing: -0.01em;
-}
-
-html.light-mode .contact h2 {
-    color: #1d1d1f;
-}
-
-.contact-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 1.25rem;
-    max-width: 100%;
-    padding: 0;
 }
 
 /* ========================================= */
@@ -1999,12 +2033,6 @@ html.light-mode .contact h2 {
         padding: 2rem 1.5rem;
         margin: 1.5rem 0;
         border-radius: 20px;
-    }
-
-    .contact-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 1rem;
-        padding: 0;
     }
 
 }
@@ -2371,19 +2399,6 @@ html.light-mode .contact h2 {
         border-radius: 18px;
     }
 
-    .contact-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 0.875rem;
-        padding: 0;
-    }
-
-}
-
-@media (max-width: 360px) {
-    .contact-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 0.75rem;
-    }
 }
 
 /* ========================================= */
@@ -2631,12 +2646,6 @@ html.light-mode main.blog-post .back-button:hover {
     color: #000;
 }
 
-html.light-mode main.blog-post section {
-    background-color: rgba(0, 0, 0, 0.03);
-    margin-bottom: 2rem;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-}
-
 /* Media query adjustments for blog posts */
 @media (max-width: 768px) {
     main.blog-post {
@@ -2675,19 +2684,9 @@ html.light-mode main>section.about,
 html.light-mode main>section.projects,
 html.light-mode main>section.posts,
 html.light-mode main>section.contact {
-    background-color: rgba(0, 0, 0, 0.03);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-    margin-bottom: 2rem;
-    padding: 2rem;
-    border-radius: 20px;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-html.light-mode main>section.about,
-html.light-mode main>section.projects,
-html.light-mode main>section.posts,
-html.light-mode main>section.contact {
     background-color: color-mix(in srgb, #000 3%, #f9f8f7);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    border-color: rgba(0, 0, 0, 0.06);
 }
 
 html.light-mode main>section.projects {
