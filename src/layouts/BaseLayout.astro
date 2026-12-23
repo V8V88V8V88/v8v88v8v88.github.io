@@ -233,9 +233,15 @@ const {
     }
 
     var themeAudioCtx;
-    function playThemeClick(theme) {
+    function prepareThemeAudio() {
       try {
         if (!themeAudioCtx) themeAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (_) {}
+    }
+
+    function playThemeClick(theme) {
+      try {
+        prepareThemeAudio();
         if (themeAudioCtx.state === 'suspended') themeAudioCtx.resume();
         var t = themeAudioCtx.currentTime;
         var isLight = theme === 'light';
@@ -282,9 +288,9 @@ const {
       };
     })();
 
-    function liquidReveal(lens, x, y, radius) {
+    function liquidReveal(radius) {
       var root = document.documentElement;
-      var end = radius + 80;
+      var end = Math.ceil(radius + 80);
       var shape = [
         [0, 0, 0],
         [0.35, 0.42 * radius, 0.36 * radius],
@@ -292,33 +298,59 @@ const {
         [0.82, 1.03 * radius, 0.98 * radius],
         [1, end, end]
       ];
-      var steps = 24;
-      var clip = [];
-      var zoom = [];
-      var rim = [];
-      for (var i = 0; i <= steps; i++) {
-        var t = i / steps;
+      function sizeAt(t) {
         var p = revealEase(t);
         var k = 1;
         while (k < shape.length - 1 && shape[k][0] < p) k++;
         var a = shape[k - 1];
         var b = shape[k];
         var f = (p - a[0]) / (b[0] - a[0]);
-        var rx = a[1] + (b[1] - a[1]) * f;
-        var ry = a[2] + (b[2] - a[2]) * f;
-        var s = 1.025 - 0.025 * p;
-        clip.push({ offset: t, clipPath: 'ellipse(' + (rx / s) + 'px ' + (ry / s) + 'px at ' + x + 'px ' + y + 'px)' });
-        zoom.push({ offset: t, transform: 'scale(' + s + ')' });
-        rim.push({ offset: t, transform: 'scale(' + (rx / 494) + ', ' + (ry / 494) + ')' });
+        return {
+          t: t,
+          rx: Math.max(a[1] + (b[1] - a[1]) * f, 1),
+          ry: Math.max(a[2] + (b[2] - a[2]) * f, 1),
+          zoom: 1.025 - 0.025 * p
+        };
       }
+      function drift(from, to) {
+        return to * ((from + to) * (from + to) / (4 * from * to) - 1);
+      }
+      var drop = [];
+      var page = [];
+      var rim = [];
+      function addFrame(at) {
+        var sx = at.rx / end;
+        var sy = at.ry / end;
+        drop.push({ offset: at.t, transform: 'scale(' + sx + ', ' + sy + ')' });
+        page.push({ offset: at.t, transform: 'scale(' + (at.zoom / sx) + ', ' + (at.zoom / sy) + ')' });
+        rim.push({ offset: at.t, transform: 'scale(' + (at.rx / 494) + ', ' + (at.ry / 494) + ')' });
+      }
+      var steps = 410;
+      var last = sizeAt(0);
+      var prev = last;
+      addFrame(last);
+      for (var i = 1; i <= steps; i++) {
+        var next = sizeAt(i / steps);
+        if (prev !== last && (next.t - last.t > 0.05 || drift(last.rx, next.rx) > 0.5 || drift(last.ry, next.ry) > 0.5)) {
+          addFrame(prev);
+          last = prev;
+        }
+        prev = next;
+      }
+      addFrame(prev);
       var timing = { duration: 820, fill: 'both' };
-      root.animate(clip, Object.assign({ pseudoElement: '::view-transition-new(root)' }, timing));
-      root.animate(zoom, Object.assign({ pseudoElement: '::view-transition-new(root)' }, timing));
-      if (lens) lens.firstChild.animate(rim, timing);
+      return [
+        root.animate(drop, Object.assign({ pseudoElement: '::view-transition-group(theme-next)' }, timing)),
+        root.animate(page, Object.assign({ pseudoElement: '::view-transition-new(theme-next)' }, timing)),
+        root.animate(rim, Object.assign({ pseudoElement: '::view-transition-group(theme-lens)' }, timing))
+      ];
     }
+
+    var endThemeSwitch = null;
 
     function switchTheme(theme, origin) {
       playThemeClick(theme);
+      if (endThemeSwitch) endThemeSwitch();
       var root = document.documentElement;
       if (!document.startViewTransition || (reduceMotionMql && reduceMotionMql.matches) || document.visibilityState !== 'visible') {
         setTheme(theme);
@@ -334,34 +366,63 @@ const {
         y = r.top + r.height / 2;
       }
       var radius = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y));
-      root.style.setProperty('--lens-x', x + 'px');
-      root.style.setProperty('--lens-y', y + 'px');
-      root.classList.add('theme-vt');
+      var header = document.querySelector('header');
+      var pageBox = document.body.getBoundingClientRect();
       var lens = null;
+      var reveal = [];
+      var ended = false;
       var vt;
+      function placePage() {
+        var box = document.body.getBoundingClientRect();
+        root.style.setProperty('--page-x', box.left + 'px');
+        root.style.setProperty('--page-y', box.top + 'px');
+      }
+      function cleanUp() {
+        if (ended) return;
+        ended = true;
+        endThemeSwitch = null;
+        window.removeEventListener('scroll', placePage);
+        document.body.style.transition = 'none';
+        root.classList.remove('theme-vt');
+        ['--lens-x', '--lens-y', '--lens-r', '--page-x', '--page-y'].forEach(function (name) {
+          root.style.removeProperty(name);
+        });
+        if (header) header.style.viewTransitionName = '';
+        if (lens) lens.remove();
+        getComputedStyle(document.body).backgroundColor;
+        document.body.style.transition = '';
+        reveal.forEach(function (animation) { animation.cancel(); });
+      }
+      endThemeSwitch = cleanUp;
+      if (header) header.style.viewTransitionName = 'none';
       try {
         vt = document.startViewTransition(function () {
+          if (ended) {
+            setTheme(theme);
+            return;
+          }
+          root.style.setProperty('--lens-x', x + 'px');
+          root.style.setProperty('--lens-y', y + 'px');
+          root.style.setProperty('--lens-r', Math.ceil(radius + 80) + 'px');
+          root.style.setProperty('--page-x', pageBox.left + 'px');
+          root.style.setProperty('--page-y', pageBox.top + 'px');
+          root.classList.add('theme-vt');
           setTheme(theme);
           lens = document.createElement('div');
           lens.className = 'theme-lens';
           lens.setAttribute('aria-hidden', 'true');
-          lens.appendChild(document.createElement('div')).className = 'theme-lens-ring';
           document.body.appendChild(lens);
+          window.addEventListener('scroll', placePage, { passive: true });
         });
       } catch (_) {
-        root.classList.remove('theme-vt');
+        cleanUp();
         setTheme(theme);
         return;
       }
       vt.ready.then(function () {
-        liquidReveal(lens, x, y, radius);
+        if (!ended) reveal = liquidReveal(radius);
       }).catch(function () {});
-      vt.finished.finally(function () {
-        root.classList.remove('theme-vt');
-        root.style.removeProperty('--lens-x');
-        root.style.removeProperty('--lens-y');
-        if (lens) lens.remove();
-      });
+      vt.finished.finally(cleanUp);
     }
 
     if (navbarSwitch) {
@@ -375,6 +436,9 @@ const {
     }
 
     if (liquidBtn) {
+      ['pointerenter', 'pointerdown', 'focus'].forEach(function (type) {
+        liquidBtn.addEventListener(type, prepareThemeAudio, { once: true, passive: true });
+      });
       liquidBtn.addEventListener('click', function () {
         var currentTheme = document.documentElement.classList.contains('light-mode') ? 'light' : 'dark';
         var newTheme = currentTheme === 'dark' ? 'light' : 'dark';

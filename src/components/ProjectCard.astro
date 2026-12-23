@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { iconSvg } from '../data/icons';
 import { hostOf, projectDialogData } from '../data/projectDialog';
 import { accentOf, accentVars } from '../data/accent';
+import { tintVars } from '../data/tint';
 
 interface Props {
   name: string;
@@ -44,13 +45,14 @@ function getCoverImage(src: string): string {
 const cover = image ? getCoverImage(image) : null;
 const full = image ? await sharp(path.join(process.cwd(), 'public', image)).metadata() : null;
 const accentTint = cover ? await accentOf(cover) : null;
+const coverTint = cover ? await tintVars(cover, '#f6f6f6') : null;
 ---
 <div
   class="pcard"
   {...projectDialogData({ name, description, url, homepage, language, stars, category, image, width: full?.width, height: full?.height })}
   {...rest}
 >
-  <div class:list={['pcard-link', cover && 'has-cover']} style={cover ? [`--pcard-img: url('${cover}')`, accentVars(accentTint)].filter(Boolean).join('; ') : undefined}>
+  <div class:list={['pcard-link', cover && 'has-cover', cover && 'cover-tint']} style={cover ? [coverTint, accentVars(accentTint)].filter(Boolean).join('; ') : undefined}>
     {cover && accentTint && <span class="pcard-glow" aria-hidden="true" />}
     {cover ? (
       <img src={cover} alt={`${name} project cover`} loading="lazy" class="pcard-thumb" />
@@ -153,20 +155,20 @@ const accentTint = cover ? await accentOf(cover) : null;
     color: #1d1d1f;
   }
 
+  .pcard-link.has-cover {
+    --tint-base: #0d0d0d;
+  }
+
+  :global(html.light-mode) .pcard-link.has-cover {
+    --tint-base: #f6f6f6;
+  }
+
   .pcard-link.has-cover::before {
-    content: "";
-    position: absolute;
-    inset: -40px;
     z-index: -1;
-    background: var(--pcard-img) center / cover no-repeat;
-    filter: blur(40px) saturate(190%) brightness(0.28);
-    pointer-events: none;
   }
 
   :global(html.light-mode) .pcard-link.has-cover::before {
-    filter: blur(40px) saturate(220%);
-    mix-blend-mode: color;
-    opacity: 0.7;
+    clip-path: inset(0 0 41px);
   }
 
   :global(html.light-mode) .has-cover .pcard-thumb {

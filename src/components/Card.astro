@@ -1,5 +1,6 @@
 ---
 import { accentOf, accentVars } from '../data/accent';
+import { tintVars } from '../data/tint';
 
 interface Props {
   href?: string;
@@ -33,13 +34,14 @@ const {
   ...rest
 } = Astro.props;
 const accentTint = image ? await accentOf(image) : null;
+const coverTint = image ? await tintVars(image, '#f5f4f1') : null;
 const Root = href ? 'a' : 'article';
 const Title = titleTag;
 ---
 <Root
-  class:list={['card', imageHasTitle && 'cover-has-title', accent === 'green' && 'accent-green', extraClass]}
+  class:list={['card', image && 'cover-tint', imageHasTitle && 'cover-has-title', accent === 'green' && 'accent-green', extraClass]}
   href={href}
-  style={[image && `--card-img: url('${image}')`, accentVars(accentTint), extraStyle].filter(Boolean).join('; ') || undefined}
+  style={[image && `--card-img: url('${image}')`, coverTint, accentVars(accentTint), extraStyle].filter(Boolean).join('; ') || undefined}
   {...rest}
 >
   {image && accentTint && <span class="card-glow" aria-hidden="true" />}
@@ -103,6 +105,7 @@ const Title = titleTag;
   isolation: isolate;
   text-decoration: none;
   color: #fff;
+  --tint-base: #0d0d0d;
   background: #0d0d0d;
   box-shadow:
     0 12px 32px -10px rgba(0, 0, 0, 0.6);
@@ -110,12 +113,11 @@ const Title = titleTag;
 }
 
 .card::before {
-  content: "";
-  position: absolute;
-  inset: -40px;
   z-index: -2;
-  background: var(--card-img) center / cover no-repeat;
-  filter: blur(40px) saturate(190%) brightness(0.28);
+}
+
+:global(html.light-mode) .card::before {
+  clip-path: inset(41px round 15px);
 }
 
 .card:hover {
@@ -314,12 +316,8 @@ const Title = titleTag;
 
 :global(html.light-mode) .card {
   color: #1d1d1f;
+  --tint-base: #f5f4f1;
   background: #f5f4f1;
-}
-:global(html.light-mode) .card::before {
-  filter: blur(40px) saturate(220%);
-  mix-blend-mode: color;
-  opacity: 0.7;
 }
 :global(html.light-mode) .card-image:not(.is-icon),
 :global(html.light-mode) .card.cover-has-title .card-image {

@@ -102,56 +102,98 @@ html {
     }
 }
 
-html.theme-vt header {
-    view-transition-name: none;
-}
-
 html.theme-vt,
-html.theme-vt *:not(.liquid-toggle, .liquid-toggle *),
-html.theme-vt *:not(.liquid-toggle, .liquid-toggle *)::before,
-html.theme-vt *:not(.liquid-toggle, .liquid-toggle *)::after {
+html.theme-vt :not(.liquid-toggle, .glass-knob),
+html.theme-vt :not(.liquid-toggle, .glass-knob)::before,
+html.theme-vt :not(.liquid-toggle, .glass-knob)::after {
     transition: none !important;
 }
 
-html.theme-vt::view-transition-group(root) {
+html.theme-vt {
+    view-transition-name: none;
+}
+
+html.theme-vt body {
+    view-transition-name: theme-next;
+}
+
+html.theme-vt.dark-mode body {
+    background-color: rgb(0 0 0 / 0.99);
+}
+
+html.theme-vt.light-mode body {
+    background-color: rgb(249 248 247 / 0.99);
+}
+
+@supports (-moz-appearance: none) {
+    html.theme-vt::view-transition {
+        clip-path: inset(0);
+    }
+}
+
+html.theme-vt::view-transition-group(root),
+html.theme-vt::view-transition-group(theme-next),
+html.theme-vt::view-transition-group(theme-lens),
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(theme-next),
+html.theme-vt::view-transition-new(theme-lens) {
     animation: none;
 }
 
 html.theme-vt::view-transition-old(root),
-html.theme-vt::view-transition-new(root) {
-    animation: none;
+html.theme-vt::view-transition-new(theme-next) {
     mix-blend-mode: normal;
 }
 
-html.theme-vt::view-transition-old(root) {
+html.theme-vt::view-transition-group(root) {
     z-index: 0;
 }
 
-html.theme-vt::view-transition-new(root) {
+html.theme-vt::view-transition-group(theme-next) {
     z-index: 1;
+    left: calc(var(--lens-x) - var(--lens-r));
+    top: calc(var(--lens-y) - var(--lens-r));
+    width: calc(var(--lens-r) * 2);
+    height: calc(var(--lens-r) * 2);
+    border-radius: 50%;
+    overflow: hidden;
+    overflow: clip;
+    background-color: #000;
+    transform: scale(0);
+    transform-origin: center;
 }
 
-html.theme-vt::view-transition-new(root) {
-    transform-origin: var(--lens-x) var(--lens-y);
+html.theme-vt.light-mode::view-transition-group(theme-next) {
+    background-color: #f9f8f7;
+}
+
+html.theme-vt::view-transition-new(theme-next) {
+    left: calc(var(--lens-r) - var(--lens-x) + var(--page-x));
+    top: calc(var(--lens-r) - var(--lens-y) + var(--page-y));
+    width: auto;
+    height: auto;
+    transform-origin: calc(var(--lens-x) - var(--page-x)) calc(var(--lens-y) - var(--page-y));
 }
 
 .theme-lens {
     position: fixed;
-    inset: 0;
-    overflow: hidden;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
     pointer-events: none;
-    contain: strict;
     view-transition-name: theme-lens;
 }
 
-.theme-lens-ring {
-    position: absolute;
+html.theme-vt::view-transition-group(theme-lens) {
+    z-index: 2;
     left: calc(var(--lens-x) - 512px);
     top: calc(var(--lens-y) - 512px);
     width: 1024px;
     height: 1024px;
     border-radius: 50%;
-    will-change: transform;
+    transform: scale(0);
+    transform-origin: center;
     background:
         radial-gradient(closest-side,
             transparent 93.4%,
@@ -178,13 +220,70 @@ html.theme-vt::view-transition-new(root) {
     mask-image: conic-gradient(from -45deg, #000, rgba(0, 0, 0, 0.4) 25%, rgba(0, 0, 0, 0.75) 50%, rgba(0, 0, 0, 0.4) 75%, #000);
 }
 
-html.theme-vt::view-transition-group(theme-lens),
-html.theme-vt::view-transition-new(theme-lens) {
-    animation: none;
+.cover-tint::before {
+    content: "";
+    position: absolute;
+    inset: -40px;
+    pointer-events: none;
+    background:
+        linear-gradient(to right,
+            color-mix(in srgb, var(--tint-base) 50%, transparent),
+            color-mix(in srgb, var(--tint-base) 30.9%, transparent) 20px,
+            color-mix(in srgb, var(--tint-base) 15.9%, transparent) 40px,
+            color-mix(in srgb, var(--tint-base) 6.7%, transparent) 60px,
+            color-mix(in srgb, var(--tint-base) 2.3%, transparent) 80px,
+            transparent 110px,
+            transparent calc(100% - 110px),
+            color-mix(in srgb, var(--tint-base) 2.3%, transparent) calc(100% - 80px),
+            color-mix(in srgb, var(--tint-base) 6.7%, transparent) calc(100% - 60px),
+            color-mix(in srgb, var(--tint-base) 15.9%, transparent) calc(100% - 40px),
+            color-mix(in srgb, var(--tint-base) 30.9%, transparent) calc(100% - 20px),
+            color-mix(in srgb, var(--tint-base) 50%, transparent)),
+        linear-gradient(to bottom,
+            color-mix(in srgb, var(--tint-base) 50%, transparent),
+            color-mix(in srgb, var(--tint-base) 30.9%, transparent) 20px,
+            color-mix(in srgb, var(--tint-base) 15.9%, transparent) 40px,
+            color-mix(in srgb, var(--tint-base) 6.7%, transparent) 60px,
+            color-mix(in srgb, var(--tint-base) 2.3%, transparent) 80px,
+            transparent 110px,
+            transparent calc(100% - 110px),
+            color-mix(in srgb, var(--tint-base) 2.3%, transparent) calc(100% - 80px),
+            color-mix(in srgb, var(--tint-base) 6.7%, transparent) calc(100% - 60px),
+            color-mix(in srgb, var(--tint-base) 15.9%, transparent) calc(100% - 40px),
+            color-mix(in srgb, var(--tint-base) 30.9%, transparent) calc(100% - 20px),
+            color-mix(in srgb, var(--tint-base) 50%, transparent)),
+        var(--tint-dark) center / cover no-repeat;
 }
 
-html.theme-vt::view-transition-group(theme-lens) {
-    z-index: 2;
+html.light-mode .cover-tint::before {
+    background:
+        linear-gradient(to right,
+            color-mix(in srgb, var(--tint-base) 50%, transparent),
+            color-mix(in srgb, var(--tint-base) 30.9%, transparent) 20px,
+            color-mix(in srgb, var(--tint-base) 15.9%, transparent) 40px,
+            color-mix(in srgb, var(--tint-base) 6.7%, transparent) 60px,
+            color-mix(in srgb, var(--tint-base) 2.3%, transparent) 80px,
+            transparent 110px,
+            transparent calc(100% - 110px),
+            color-mix(in srgb, var(--tint-base) 2.3%, transparent) calc(100% - 80px),
+            color-mix(in srgb, var(--tint-base) 6.7%, transparent) calc(100% - 60px),
+            color-mix(in srgb, var(--tint-base) 15.9%, transparent) calc(100% - 40px),
+            color-mix(in srgb, var(--tint-base) 30.9%, transparent) calc(100% - 20px),
+            color-mix(in srgb, var(--tint-base) 50%, transparent)),
+        linear-gradient(to bottom,
+            color-mix(in srgb, var(--tint-base) 50%, transparent),
+            color-mix(in srgb, var(--tint-base) 30.9%, transparent) 20px,
+            color-mix(in srgb, var(--tint-base) 15.9%, transparent) 40px,
+            color-mix(in srgb, var(--tint-base) 6.7%, transparent) 60px,
+            color-mix(in srgb, var(--tint-base) 2.3%, transparent) 80px,
+            transparent 110px,
+            transparent calc(100% - 110px),
+            color-mix(in srgb, var(--tint-base) 2.3%, transparent) calc(100% - 80px),
+            color-mix(in srgb, var(--tint-base) 6.7%, transparent) calc(100% - 60px),
+            color-mix(in srgb, var(--tint-base) 15.9%, transparent) calc(100% - 40px),
+            color-mix(in srgb, var(--tint-base) 30.9%, transparent) calc(100% - 20px),
+            color-mix(in srgb, var(--tint-base) 50%, transparent)),
+        var(--tint-light) center / cover no-repeat;
 }
 
 /* Page lock while a modal is open (set from the guestbook script). */
