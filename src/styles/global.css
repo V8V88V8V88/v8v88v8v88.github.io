@@ -1743,7 +1743,6 @@ html.theme-preload .liquid-toggle * {
     --c-dark: #000000;
     --glass-reflex-dark: 2;
     --glass-reflex-light: 0.45;
-    --saturation: 160%;
 
     position: relative;
     width: 36px;
@@ -1751,8 +1750,6 @@ html.theme-preload .liquid-toggle * {
     border-radius: 99em;
     overflow: hidden;
     background-color: color-mix(in srgb, var(--c-glass) 14%, transparent);
-    backdrop-filter: blur(14px) saturate(var(--saturation));
-    -webkit-backdrop-filter: blur(14px) saturate(var(--saturation));
     border: none;
     padding: 0;
     margin: 0;
@@ -1792,7 +1789,6 @@ html.light-mode .liquid-toggle {
     --c-dark: #000000;
     --glass-reflex-dark: 1;
     --glass-reflex-light: 1;
-    --saturation: 140%;
     background-color: color-mix(in srgb, var(--c-glass) 18%, transparent);
     box-shadow: 
       inset 0 0 0 1px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 35%), transparent),
@@ -1816,8 +1812,6 @@ html.light-mode .liquid-toggle {
     z-index: 2;
     pointer-events: none;
     background-color: color-mix(in srgb, #ffffff 48%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     box-shadow: 
       inset 0 0 0 1px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 30%), transparent),
       inset 1.5px 1px 0px -0.5px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 100%), transparent), 
