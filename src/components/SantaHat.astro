@@ -1,0 +1,248 @@
+<button class="santa-hat" id="santa-hat" type="button" aria-label="Play Jingle Bells" aria-pressed="false">
+  <span class="santa-hat-hop">
+    <svg viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="santa-felt" x1="0" y1="0" x2="1" y2="0.6">
+          <stop offset="0" stop-color="#e2363b" />
+          <stop offset="0.55" stop-color="#c8202a" />
+          <stop offset="1" stop-color="#94131d" />
+        </linearGradient>
+      </defs>
+      <g transform="matrix(-1 0 0 1 120 0)">
+        <path d="M22 84C22 66 26 51 35 38C28 31 18 34 9 45C11 23 26 9 46 9C76 9 97 42 98 84Q60 66 22 84Z" fill="url(#santa-felt)" />
+        <path d="M35 38C43 30 53 27 63 29C52 32 43 40 37 52Z" fill="#7d0f18" opacity="0.45" />
+        <path d="M15 91Q60 70 105 91" fill="none" stroke="#cfd4da" stroke-width="18" stroke-linecap="round" />
+        <path d="M15 89Q60 68 105 89" fill="none" stroke="#f7f8fa" stroke-width="16" stroke-linecap="round" />
+        <circle cx="11" cy="48" r="10.5" fill="#cfd4da" />
+        <circle cx="10.5" cy="46.5" r="9.5" fill="#f7f8fa" />
+      </g>
+    </svg>
+  </span>
+</button>
+
+<script>
+  const hat = document.getElementById('santa-hat');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const BEAT = 0.3;
+  const FLAKES = 44;
+  const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99;
+  const C3 = 130.81, F3 = 174.61, G3 = 196, D3 = 146.83;
+
+  const opening: [number, number][] = [
+    [E5, 1], [E5, 1], [E5, 2],
+    [E5, 1], [E5, 1], [E5, 2],
+    [E5, 1], [G5, 1], [C5, 1.5], [D5, 0.5],
+    [E5, 4],
+    [F5, 1], [F5, 1], [F5, 1.5], [F5, 0.5],
+    [F5, 1], [E5, 1], [E5, 1], [E5, 0.5], [E5, 0.5],
+  ];
+  const melody: [number, number][] = [
+    ...opening,
+    [E5, 1], [D5, 1], [D5, 1], [E5, 1],
+    [D5, 2], [G5, 2],
+    ...opening,
+    [G5, 1], [G5, 1], [F5, 1], [D5, 1],
+    [C5, 4],
+  ];
+  const bass = [C3, C3, C3, C3, F3, C3, D3, G3, C3, C3, C3, C3, F3, C3, G3, C3];
+
+  let ctx: AudioContext | null = null;
+  let master: GainNode | null = null;
+  let snow: HTMLElement | null = null;
+  let endTimer = 0;
+
+  function tone(ac: AudioContext, out: AudioNode, freq: number, at: number, volume: number, decay: number) {
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(volume, at + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+    osc.connect(gain).connect(out);
+    osc.start(at);
+    osc.stop(at + decay);
+  }
+
+  function sleighBell(ac: AudioContext, out: AudioNode, noise: AudioBuffer, at: number, volume: number) {
+    const source = ac.createBufferSource();
+    const filter = ac.createBiquadFilter();
+    const gain = ac.createGain();
+    source.buffer = noise;
+    filter.type = 'highpass';
+    filter.frequency.value = 7500;
+    gain.gain.setValueAtTime(volume, at);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.09);
+    source.connect(filter).connect(gain).connect(out);
+    source.start(at);
+    source.stop(at + 0.1);
+  }
+
+  function playTune() {
+    try {
+      const AC = window.AudioContext || (window as any).webkitAudioContext;
+      const ac: AudioContext = ctx ?? new AC();
+      ctx = ac;
+      if (ac.state !== 'running') void ac.resume();
+      const out = ac.createGain();
+      out.gain.value = 0.8;
+      out.connect(ac.destination);
+      master = out;
+
+      const noise = ac.createBuffer(1, Math.ceil(ac.sampleRate * 0.1), ac.sampleRate);
+      const samples = noise.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+
+      const start = ac.currentTime + 0.08;
+      let beat = 0;
+      for (const [freq, beats] of melody) {
+        const at = start + beat * BEAT;
+        tone(ac, out, freq, at, 0.09, 0.5 + beats * 0.25);
+        tone(ac, out, freq * 2, at, 0.03, 0.4);
+        tone(ac, out, freq * 2.76, at, 0.014, 0.18);
+        beat += beats;
+      }
+      bass.forEach((freq, bar) => {
+        tone(ac, out, freq, start + bar * 4 * BEAT, 0.07, 0.9);
+        tone(ac, out, freq * 1.5, start + (bar * 4 + 2) * BEAT, 0.045, 0.6);
+      });
+      for (let i = 0; i < beat; i++) sleighBell(ac, out, noise, start + i * BEAT, i % 2 ? 0.022 : 0.035);
+    } catch (_) {}
+  }
+
+  function stopTune() {
+    if (!ctx || !master) return;
+    const out = master;
+    master = null;
+    out.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
+    window.setTimeout(() => out.disconnect(), 500);
+  }
+
+  function startSnow() {
+    if (reducedMotion.matches) return;
+    const layer = document.createElement('div');
+    layer.className = 'santa-snow';
+    layer.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < FLAKES; i++) {
+      const flake = document.createElement('i');
+      const size = 3 + Math.random() * 5;
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.width = flake.style.height = `${size}px`;
+      flake.style.opacity = String(0.4 + Math.random() * 0.5);
+      flake.style.animationDuration = `${11 - size + Math.random() * 3}s`;
+      flake.style.animationDelay = `${Math.random() * 7}s`;
+      flake.style.setProperty('--drift', `${Math.round(Math.random() * 120 - 60)}px`);
+      layer.append(flake);
+    }
+    document.body.append(layer);
+    snow = layer;
+  }
+
+  function stopSnow() {
+    if (!snow) return;
+    const layer = snow;
+    snow = null;
+    layer.classList.add('is-ending');
+    window.setTimeout(() => layer.remove(), 1200);
+  }
+
+  function setPlaying(playing: boolean) {
+    if (!hat) return;
+    window.clearTimeout(endTimer);
+    hat.classList.toggle('is-playing', playing);
+    hat.setAttribute('aria-pressed', String(playing));
+    if (playing) {
+      playTune();
+      startSnow();
+      const beats = melody.reduce((sum, [, length]) => sum + length, 0);
+      endTimer = window.setTimeout(() => setPlaying(false), beats * BEAT * 1000 + 600);
+    } else {
+      stopTune();
+      stopSnow();
+    }
+  }
+
+  hat?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setPlaying(!hat.classList.contains('is-playing'));
+  });
+  window.addEventListener('pagehide', () => {
+    if (hat?.classList.contains('is-playing')) setPlaying(false);
+  });
+</script>
+
+<style>
+  .santa-hat {
+    position: absolute;
+    z-index: 3;
+    right: -1.5%;
+    top: -32%;
+    width: 56%;
+    aspect-ratio: 120 / 100;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    cursor: pointer;
+    transform: rotate(28deg);
+    transform-origin: 50% 81%;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .santa-hat:hover { transform: rotate(23deg) translateY(-3%); }
+  .santa-hat:focus-visible {
+    outline: 2px solid #1DB954;
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+  .santa-hat-hop,
+  .santa-hat svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .santa-hat svg {
+    overflow: visible;
+    transform-origin: 50% 81%;
+  }
+  .santa-hat.is-playing .santa-hat-hop { animation: santaHop 0.6s cubic-bezier(0.3, 0.7, 0.3, 1); }
+  .santa-hat.is-playing svg { animation: santaRock 0.6s ease-in-out 0.6s infinite alternate; }
+  @keyframes santaHop {
+    0% { transform: none; }
+    40% { transform: translateY(-38%) rotate(-16deg); }
+    75% { transform: translateY(4%) rotate(5deg); }
+    100% { transform: none; }
+  }
+  @keyframes santaRock {
+    0% { transform: rotate(0deg); }
+    50% { transform: rotate(7deg) translateY(-3%); }
+    100% { transform: rotate(-5deg); }
+  }
+
+  :global(.santa-snow) {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    overflow: hidden;
+    pointer-events: none;
+    transition: opacity 1.1s ease;
+  }
+  :global(.santa-snow.is-ending) { opacity: 0; }
+  :global(.santa-snow i) {
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    background: #fff;
+    animation: santaSnow 8s linear infinite backwards;
+  }
+  :global(html.light-mode .santa-snow i) { background: #8fa9c4; }
+  @keyframes santaSnow {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(var(--drift), calc(100vh + 24px), 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .santa-hat { transition: none; }
+    .santa-hat.is-playing .santa-hat-hop,
+    .santa-hat.is-playing svg { animation: none; }
+  }
+</style>
