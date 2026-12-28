@@ -1,30 +1,15 @@
 <button class="santa-hat" id="santa-hat" type="button" aria-label="Play Jingle Bells" aria-pressed="false">
   <span class="santa-hat-hop">
-    <svg viewBox="0 0 120 100" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="santa-felt" x1="0" y1="0" x2="1" y2="0.6">
-          <stop offset="0" stop-color="#e2363b" />
-          <stop offset="0.55" stop-color="#c8202a" />
-          <stop offset="1" stop-color="#94131d" />
-        </linearGradient>
-      </defs>
-      <g transform="matrix(-1 0 0 1 120 0)">
-        <path d="M22 84C22 66 26 51 35 38C28 31 18 34 9 45C11 23 26 9 46 9C76 9 97 42 98 84Q60 66 22 84Z" fill="url(#santa-felt)" />
-        <path d="M35 38C43 30 53 27 63 29C52 32 43 40 37 52Z" fill="#7d0f18" opacity="0.45" />
-        <path d="M15 91Q60 70 105 91" fill="none" stroke="#cfd4da" stroke-width="18" stroke-linecap="round" />
-        <path d="M15 89Q60 68 105 89" fill="none" stroke="#f7f8fa" stroke-width="16" stroke-linecap="round" />
-        <circle cx="11" cy="48" r="10.5" fill="#cfd4da" />
-        <circle cx="10.5" cy="46.5" r="9.5" fill="#f7f8fa" />
-      </g>
-    </svg>
+    <img src="/images/santa-hat.svg" alt="" width="134" height="140" draggable="false" />
   </span>
 </button>
 
 <script>
+  import { startSnow, stopSnow } from '../scripts/snow';
+
   const hat = document.getElementById('santa-hat');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const BEAT = 0.3;
-  const FLAKES = 44;
   const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99;
   const C3 = 130.81, F3 = 174.61, G3 = 196, D3 = 146.83;
 
@@ -48,7 +33,6 @@
 
   let ctx: AudioContext | null = null;
   let master: GainNode | null = null;
-  let snow: HTMLElement | null = null;
   let endTimer = 0;
 
   function tone(ac: AudioContext, out: AudioNode, freq: number, at: number, volume: number, decay: number) {
@@ -117,34 +101,6 @@
     window.setTimeout(() => out.disconnect(), 500);
   }
 
-  function startSnow() {
-    if (reducedMotion.matches) return;
-    const layer = document.createElement('div');
-    layer.className = 'santa-snow';
-    layer.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < FLAKES; i++) {
-      const flake = document.createElement('i');
-      const size = 3 + Math.random() * 5;
-      flake.style.left = `${Math.random() * 100}%`;
-      flake.style.width = flake.style.height = `${size}px`;
-      flake.style.opacity = String(0.4 + Math.random() * 0.5);
-      flake.style.animationDuration = `${11 - size + Math.random() * 3}s`;
-      flake.style.animationDelay = `${Math.random() * 7}s`;
-      flake.style.setProperty('--drift', `${Math.round(Math.random() * 120 - 60)}px`);
-      layer.append(flake);
-    }
-    document.body.append(layer);
-    snow = layer;
-  }
-
-  function stopSnow() {
-    if (!snow) return;
-    const layer = snow;
-    snow = null;
-    layer.classList.add('is-ending');
-    window.setTimeout(() => layer.remove(), 1200);
-  }
-
   function setPlaying(playing: boolean) {
     if (!hat) return;
     window.clearTimeout(endTimer);
@@ -152,7 +108,7 @@
     hat.setAttribute('aria-pressed', String(playing));
     if (playing) {
       playTune();
-      startSnow();
+      if (!reducedMotion.matches) startSnow();
       const beats = melody.reduce((sum, [, length]) => sum + length, 0);
       endTimer = window.setTimeout(() => setPlaying(false), beats * BEAT * 1000 + 600);
     } else {
@@ -174,39 +130,43 @@
   .santa-hat {
     position: absolute;
     z-index: 3;
-    right: -1.5%;
-    top: -32%;
-    width: 56%;
-    aspect-ratio: 120 / 100;
+    right: -13%;
+    top: -24%;
+    width: 62%;
+    aspect-ratio: 134 / 140;
     margin: 0;
     padding: 0;
     border: 0;
     background: none;
     box-shadow: none;
     cursor: pointer;
-    transform: rotate(28deg);
-    transform-origin: 50% 81%;
+    transform: rotate(6deg);
+    transform-origin: 38% 50%;
     transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     -webkit-tap-highlight-color: transparent;
   }
-  .santa-hat:hover { transform: rotate(23deg) translateY(-3%); }
+  .santa-hat:hover { transform: rotate(1deg) translateY(-3%); }
   .santa-hat:focus-visible {
     outline: 2px solid #1DB954;
     outline-offset: 2px;
     border-radius: 0.5rem;
   }
   .santa-hat-hop,
-  .santa-hat svg {
+  .santa-hat img {
     display: block;
     width: 100%;
     height: 100%;
   }
-  .santa-hat svg {
-    overflow: visible;
-    transform-origin: 50% 81%;
+  .santa-hat img {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    object-fit: contain;
+    transform-origin: 38% 50%;
   }
   .santa-hat.is-playing .santa-hat-hop { animation: santaHop 0.6s cubic-bezier(0.3, 0.7, 0.3, 1); }
-  .santa-hat.is-playing svg { animation: santaRock 0.6s ease-in-out 0.6s infinite alternate; }
+  .santa-hat.is-playing img { animation: santaRock 0.6s ease-in-out 0.6s infinite alternate; }
   @keyframes santaHop {
     0% { transform: none; }
     40% { transform: translateY(-38%) rotate(-16deg); }
@@ -230,19 +190,33 @@
   :global(.santa-snow.is-ending) { opacity: 0; }
   :global(.santa-snow i) {
     position: absolute;
-    top: -12px;
+    top: 0;
+    left: 0;
     border-radius: 50%;
     background: #fff;
-    animation: santaSnow 8s linear infinite backwards;
+    transform: translate3d(0, -20px, 0);
+    will-change: transform;
   }
   :global(html.light-mode .santa-snow i) { background: #8fa9c4; }
-  @keyframes santaSnow {
-    from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(var(--drift), calc(100vh + 24px), 0); }
+
+  :global(.snow-host) { position: relative; }
+  :global(.snow-drift) {
+    position: absolute;
+    z-index: 1;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  :global(.pcard:hover + .snow-drift) { transform: translateY(-3px); }
+  :global(.snow-drift stop:first-child) { stop-color: #fff; }
+  :global(.snow-drift stop:last-child) { stop-color: #b9c6d4; }
+  :global(html.light-mode .snow-drift stop:first-child) { stop-color: #f3f7fb; }
+  :global(html.light-mode .snow-drift stop:last-child) { stop-color: #a9bdd1; }
   @media (prefers-reduced-motion: reduce) {
     .santa-hat { transition: none; }
     .santa-hat.is-playing .santa-hat-hop,
-    .santa-hat.is-playing svg { animation: none; }
+    .santa-hat.is-playing img { animation: none; }
   }
 </style>

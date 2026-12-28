@@ -30,3 +30,4 @@ Everything else that I did not make belongs to its owners and stays under their 
 - Blog cover images sourced from elsewhere, and screenshots of third-party software
 - Geist, Geist Mono and Geist Serif fonts in `public/fonts/`, under the [SIL Open Font License 1.1](public/fonts/GeistSerif-OFL.txt)
 - Font Awesome icons ([CC BY 4.0](https://fontawesome.com/license/free)) and Simple Icons ([CC0 1.0](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md))
+- Santa hat in `public/images/santa-hat.svg`, from [Openclipart](https://openclipart.org/detail/20855/santa-claus-hat) ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/))
